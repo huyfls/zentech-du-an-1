@@ -44,9 +44,9 @@ Trong bản fork, bấm nút chọn branch (đang ghi `main`) ở góc trên bê
 
 3. Sửa nội dung. Muốn thêm file mới: vào thư mục → **Add file** → **Create new file** (hoặc **Upload files** cho ảnh, tài liệu).
 4. Bấm **Commit changes...** → điền:
-   - **Commit message:** ghi rõ làm gì, ví dụ `Ghi kết quả chạy thử trên Windows 11`
-   - Chọn **Create a new branch for this commit and start a pull request**
-   - Tên branch: ví dụ `feature/kiem-thu-windows`
+    - **Commit message:** ghi rõ làm gì, ví dụ `Ghi kết quả chạy thử trên Windows 11`
+    - Chọn **Create a new branch for this commit and start a pull request**
+    - Tên branch: ví dụ `feature/kiem-thu-windows`
 5. Bấm **Propose changes**.
 
 ### Bước 4. Mở Pull Request vào `develop` của repo chính
