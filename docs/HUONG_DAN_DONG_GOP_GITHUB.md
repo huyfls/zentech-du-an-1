@@ -73,6 +73,7 @@ Vào bản fork → bấm **Sync fork** → **Update branch** để lấy code m
 
 ## Phần B – Gợi ý việc cho từng bạn
 
+**Việc của từng người đã được phân trong `docs/PHAN_CONG_NHOM.md`** (hạn gửi PR: Thứ 6, 04/12/2026). Bảng dưới là danh sách việc gốc để chọn thêm hoặc đổi.
 Chọn việc mình **thật sự làm**, để thầy hỏi về commit thì trả lời được.
 
 | Việc | File | Gợi ý tên branch |
