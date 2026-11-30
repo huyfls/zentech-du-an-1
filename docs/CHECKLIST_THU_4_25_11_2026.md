@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Nộp bài giai đoạn 2 (commit `dc6bd12`)
+## 1. Nộp bài giai đoạn 2 (commit `b7a4798`)
 
 - [x] Tạo thư mục `NOP_BAI_GIAI_DOAN_2/`
 - [x] Đóng gói source code `ZenTech_SourceCode.zip` (không kèm `.git`, `backup/`, dữ liệu thật)
@@ -17,7 +17,7 @@
 - [x] File SQL đầy đủ dữ liệu và file cấu trúc bảng (`2_Database/`)
 - [x] `README.txt` giải thích từng file
 
-## 2. Sửa lỗi trang quản trị (commit `abb95c5`)
+## 2. Sửa lỗi trang quản trị (commit `90221a8`)
 
 - [x] Ô "URL ảnh đại diện" khi sửa sản phẩm nhận được cả đường dẫn `/uploads/...` (trước đây báo "Vui lòng nhập URL")
 
@@ -27,7 +27,7 @@
 - [x] Khôi phục database về bản sao lưu gần nhất (16/11), có sao lưu trạng thái trước khi khôi phục
 - [x] Chạy lại toàn bộ test sau khi khôi phục: đạt hết
 
-## 4. Phía khách hàng (commit `b947f53`)
+## 4. Phía khách hàng (commit `1d07d6a`)
 
 - [x] Giỏ hàng lưu vào database, đăng nhập ở 2 trình duyệt thấy cùng một giỏ
 - [x] Gộp giỏ lúc chưa đăng nhập vào giỏ đã lưu khi đăng nhập
@@ -41,7 +41,7 @@
 - [x] Yêu cầu trả hàng trong 7 ngày: chọn lý do, mô tả, ảnh minh chứng, hoàn tiền về ví hoặc tài khoản ngân hàng
 - [x] Khách chỉ hủy được đơn trước khi giao cho đơn vị vận chuyển
 
-## 5. Phía quản trị (commit `b947f53`)
+## 5. Phía quản trị (commit `1d07d6a`)
 
 - [x] Trạng thái đơn đi một chiều: Chờ xác nhận → Đã xác nhận → Đang đóng gói → Giao đơn vị vận chuyển → Shipper đang giao → Đã nhận hàng → Hoàn thành
 - [x] Admin không được bấm "Đã giao hàng" (khách tự xác nhận)
@@ -55,7 +55,7 @@
 - [x] Dashboard thêm số đơn hủy, trả hàng, khách mới trong kỳ
 - [x] Đồng nhất tiếng Việt toàn bộ trang quản trị
 
-## 6. Database (commit `b947f53`)
+## 6. Database (commit `1d07d6a`)
 
 - [x] Migration `2026_11_25_order_flow_cart_wallet_returns.sql`: trạng thái đơn mới, đếm giao thất bại, ngày nhận hàng
 - [x] Bảng mới `order_returns` (yêu cầu trả hàng) và `wallet_transactions` (lịch sử ví)
@@ -64,7 +64,7 @@
 - [x] Mã giảm giá thêm `category_id`, `product_id`
 - [x] Cập nhật `zentech_full_dump.sql` và `zentech_schema.sql`, đã thử import vào database trống
 
-## 7. Dữ liệu sản phẩm Apple từ CellphoneS (commit `1158eaa`)
+## 7. Dữ liệu sản phẩm Apple từ CellphoneS (commit `03d3056`)
 
 - [x] Lấy 73 dòng máy Apple, không gồm phụ kiện, tổng 684 biến thể phiên bản × màu
 
