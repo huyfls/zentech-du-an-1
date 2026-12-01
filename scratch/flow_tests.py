@@ -223,6 +223,15 @@ check("Yêu thích", "Chưa lưu gì: hiện trạng thái trống có nút xem 
 r1 = urllib.request.Request(B + "/wishlist/toggle", data=json.dumps({"product_id": int(a_)}).encode(), method="POST", headers=Hw)
 tg = json.loads(cw.open(r1).read().decode())
 check("Yêu thích", "Bấm tim: lưu sản phẩm, trả về số lượng", tg["success"] and tg["wished"] and tg["count"] == 1)
+# Kiểm thử bổ sung: hai phiên độc lập không dùng chung danh sách yêu thích
+cw2 = cli()
+s2, b2, _ = req(cw2, "GET", "/yeu-thich")
+
+check(
+    "Yêu thích",
+    "Hai phiên truy cập độc lập không dùng chung danh sách yêu thích",
+    s2 == 200 and "chưa lưu sản phẩm nào" in b2
+)
 nm = sql(f"select name from products where id={a_}").replace("&", "&amp;")
 b1 = req(cw, "GET", "/yeu-thich")[1]
 check("Yêu thích", "Trang Yêu thích liệt kê sản phẩm đã lưu và hiện số trên header", nm[:25] in b1 and "1 sản phẩm đã lưu" in b1 and 'id="wish-badge"' in b1)
