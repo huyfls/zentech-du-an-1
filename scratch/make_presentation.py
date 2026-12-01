@@ -274,7 +274,7 @@ s = new_slide("Trang chủ ZenTech", "Phần 1  ·  ZenTech là gì")
 shot(s, "home.png", 0.6, 1.75, 12.15, 5.1)
 
 # ===================== PHẦN 2 =====================
-part(2, "Vì sao chọn đề tài", "Khảo sát Google Form trước khi làm", "người phụ trách khảo sát")
+part(2, "Vì sao chọn đề tài", "Khảo sát Google Form trước khi làm", "Vũ Thị Kim Oanh")
 
 s = new_slide("Khảo sát: 139 phản hồi, vượt yêu cầu 100", "Phần 2  ·  Khảo sát")
 for i, (v, l) in enumerate([("139", "phản hồi hợp lệ"), ("60,4%", "từ 18 đến 22 tuổi"), ("59,7%", "ngân sách dưới 1 triệu"), ("67,6%", "hào hứng với trợ lý AI")]):
@@ -293,7 +293,7 @@ table(s, 0.6, 1.9, 12.15, [5.4, 6.75], [
     ["Muốn được tư vấn", "Trợ lý ZenBot gợi ý theo nhu cầu"]], row_h=0.78, size=14)
 
 # ===================== PHẦN 3 =====================
-part(3, "Giao diện", "Tối giản, nền sáng, một màu nhấn xanh dương", "người phụ trách thiết kế")
+part(3, "Giao diện", "Tối giản, nền sáng, một màu nhấn xanh dương", "Nguyễn Văn Phong")
 
 s = new_slide("Một màu nhấn: chỗ nào bấm được là màu xanh", "Phần 3  ·  Giao diện")
 for i, (nm, hx, tx) in enumerate([("Nhấn", "0F5DE0", "FFFFFF"), ("Chữ chính", "1D1D1F", "FFFFFF"), ("Chữ phụ", "5F6368", "FFFFFF"), ("Nền thẻ", "F5F5F7", "1D1D1F"), ("Viền", "E1E3E8", "1D1D1F")]):
@@ -310,7 +310,7 @@ card(s, 9.15, 1.75, 3.6, 2.45, "Biến thể", "iPhone 18 Pro: 4 màu × 4 dung 
 card(s, 9.15, 4.45, 3.6, 2.45, "Dữ liệu thật", "73 dòng máy Apple lấy từ CellphoneS, kèm ảnh gốc", False, 16, 13)
 
 # ===================== PHẦN 4 =====================
-part(4, "Cơ sở dữ liệu", "Cuốn sổ cái của cửa hàng: 28 trang sổ nối với nhau", "người phụ trách database")
+part(4, "Cơ sở dữ liệu", "Cuốn sổ cái của cửa hàng: 28 trang sổ nối với nhau", "Lê Thanh Sơn")
 
 s = new_slide("28 bảng, chia 7 nhóm", "Phần 4  ·  Cơ sở dữ liệu")
 table(s, 0.6, 1.9, 12.15, [3.6, 1.4, 7.15], [
@@ -328,7 +328,7 @@ card(s, 0.6, 3.75, 5.95, 2.9, "Hai người mua chiếc cuối cùng", "Người
 card(s, 6.8, 3.75, 5.95, 2.9, "Lỗi ở bất kỳ bước nào", "Mọi thay đổi được hoàn tác, như chưa có gì xảy ra. Không có chuyện trừ kho mà không có đơn.", False, 18, 15)
 
 # ===================== PHẦN 5 =====================
-part(5, "Demo trực tiếp", "Theo một đơn hàng từ lúc đặt đến lúc nhận", "Lê Thành Huy (nói)  ·  1 bạn bấm máy")
+part(5, "Demo trực tiếp", "Theo một đơn hàng từ lúc đặt đến lúc nhận", "Lê Thành Huy (nói)  ·  Lê Đình Đức (bấm máy)")
 
 s = new_slide("Ba tài khoản dùng trong demo", "Phần 5  ·  Demo")
 table(s, 0.6, 1.9, 12.15, [3.0, 4.1, 5.05], [
@@ -369,7 +369,7 @@ s = new_slide("Trang tổng quan của quản trị viên", "Phần 5  ·  Demo"
 shot(s, "dashboard.png", 0.6, 1.75, 12.15, 5.15)
 
 # ===================== PHẦN 6 =====================
-part(6, "Kiểm thử và kết luận", "Robot tự đăng ký, mua hàng, trả hàng... rồi kiểm tra kết quả", "người phụ trách kiểm thử")
+part(6, "Kiểm thử và kết luận", "Robot tự đăng ký, mua hàng, trả hàng... rồi kiểm tra kết quả", "Hoàng Bách Khoa (kiểm thử)  ·  Trịnh Đức Duy (hạn chế, kết luận)")
 
 areas = Counter(a for ok, a in flow).most_common(6)
 s = new_slide(f"Kiểm thử tự động: {OK_ALL} trên {N_ALL} bài đạt", "Phần 6  ·  Kiểm thử")

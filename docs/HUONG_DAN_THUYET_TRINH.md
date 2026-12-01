@@ -49,16 +49,16 @@ Khi thầy hỏi một từ chuyên môn, dùng cách giải thích bên phải.
 
 ## Phần 3. Bố cục bài thuyết trình (12–15 phút)
 
-Chia đúng 6 phần, mỗi phần một người nói. Nhóm có 7 người nên phân như bảng dưới; người thứ 7 cầm máy demo.
+Chia đúng 6 phần, mỗi phần một người nói, theo `docs/PHAN_CONG_NHOM.md`. Phần 6 do 2 bạn chia nhau; Lê Đình Đức bấm máy khi demo.
 
-| # | Phần | Thời gian | Ai nói (gợi ý) | Ý chính phải nói được |
+| # | Phần | Thời gian | Ai nói | Ý chính phải nói được |
 |---|---|---|---|---|
-| 1 | Mở đầu và giới thiệu nhóm | 1 phút | Trưởng nhóm | Tên dự án, thành viên, nói trước sẽ trình bày gì |
-| 2 | Vì sao chọn đề tài (khảo sát) | 2 phút | Người làm khảo sát | 139 phản hồi; người mua khó hiểu thông số và khó so sánh phiên bản |
-| 3 | Thiết kế giao diện | 1,5 phút | Người làm Figma/UI | Tối giản, sáng, một màu nhấn xanh; 19 màn hình |
-| 4 | Cơ sở dữ liệu | 2 phút | Người làm database | 28 bảng; sản phẩm → biến thể; đặt hàng trong một giao dịch |
-| 5 | **Demo trực tiếp** | 6 phút | Trưởng nhóm nói, 1 người bấm máy | Đi theo kịch bản ở Phần 4 |
-| 6 | Kiểm thử, hạn chế, kết luận | 2 phút | Người làm kiểm thử | 188/188 đạt; nói thật phần chưa làm; hướng phát triển |
+| 1 | Mở đầu và giới thiệu nhóm | 1 phút | Lê Thành Huy | Tên dự án, thành viên, nói trước sẽ trình bày gì |
+| 2 | Vì sao chọn đề tài (khảo sát) | 2 phút | Vũ Thị Kim Oanh | 139 phản hồi; người mua khó hiểu thông số và khó so sánh phiên bản |
+| 3 | Thiết kế giao diện | 1,5 phút | Nguyễn Văn Phong | Tối giản, sáng, một màu nhấn xanh; 19 màn hình |
+| 4 | Cơ sở dữ liệu | 2 phút | Lê Thanh Sơn | 28 bảng; sản phẩm → biến thể; đặt hàng trong một giao dịch |
+| 5 | **Demo trực tiếp** | 6 phút | Lê Thành Huy nói, Lê Đình Đức bấm máy | Đi theo kịch bản ở Phần 4 |
+| 6 | Kiểm thử, hạn chế, kết luận | 2 phút | Hoàng Bách Khoa (kiểm thử), Trịnh Đức Duy (hạn chế, kết luận) | 188/188 đạt; nói thật phần chưa làm; hướng phát triển |
 
 **Mẹo chia vai:** người nói và người bấm máy tách riêng. Người nói nhìn thầy, không nhìn màn hình. Người bấm chỉ bấm theo lời người nói.
 
