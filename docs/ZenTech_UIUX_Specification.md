@@ -7,8 +7,6 @@
 > **Bộ phông:** Be Vietnam Pro (toàn bộ giao diện)  
 > **Nền tảng mục tiêu:** Web responsive (điện thoại 375px, máy tính bảng, máy tính)
 
----
-
 ## 1. Định hướng thiết kế
 
 ### 1.1 Người dùng và bài toán
