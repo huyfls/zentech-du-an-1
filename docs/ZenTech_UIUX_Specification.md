@@ -6,10 +6,10 @@
 > **Phong cách:** Phòng trưng bày sáng, tối giản (tham chiếu Apple Store và Nothing)  
 > **Bộ phông:** Be Vietnam Pro (toàn bộ giao diện)  
 > **Nền tảng mục tiêu:** Web responsive (điện thoại 375px, máy tính bảng, máy tính)
-> ## 0. Tài nguyên thiết kế (Figma)
+ ## 0. Tài nguyên thiết kế (Figma)
 
-* **Link bản thiết kế UI/UX trên Figma:** [Truy cập Figma - ZenTech Project](ĐIỀN_LINK_FIGMA_CỦA_BẠN_VÀO_ĐÂY)
-* **Hình ảnh màn hình giao diện thực tế:** Đã được cập nhật đầy đủ tại thư mục `hinh_anh_giao_dien/` trong kho lưu trữ mã nguồn của dự án (gồm 24 ảnh chụp từ trang chủ, danh sách sản phẩm, chi tiết sản phẩm, giỏ hàng đến giao diện mobile).
+* **Link bản thiết kế UI/UX trên Figma:** [Truy cập Figma - ZenTech Project]( https://www.figma.com/design/JLOm8i1pUHyVNPohO07eqZ)
+* **Hình ảnh màn hình giao diện thực tế:** Đã được cập nhật đầy đủ tại thư mục trong kho lưu trữ mã nguồn của dự án (gồm 24 ảnh chụp từ trang chủ, danh sách sản phẩm, chi tiết sản phẩm, giỏ hàng đến giao diện mobile).
 
 ## 1. Định hướng thiết kế
 
