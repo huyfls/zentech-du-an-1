@@ -82,3 +82,12 @@ C:\xampp\php\php.exe -S localhost:8001 -t public
 ```
 
 Hoặc dùng phpMyAdmin (cần Start thêm Apache): http://localhost/phpmyadmin → tạo database `zentech_db` (utf8mb4_unicode_ci) → tab **Import** → chọn `database\zentech_full_dump.sql`.
+
+
+## Kết quả kiểm tra trên Windows
+
+- Đã chạy `windows\1_cai_dat.bat` và `windows\2_chay_web.bat` theo hướng dẫn.
+- Mở `http://localhost:8001/`: trang ZenTech tải được.
+- Đã kiểm tra các chức năng; các chức năng đều hoạt động.
+- Lỗi gặp phải: Không có.
+- Cách xử lý: Không cần.
