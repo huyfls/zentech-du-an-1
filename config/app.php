@@ -35,11 +35,12 @@ define('SESSION_LIFETIME', 86400); // 24 giờ
 define('GEMINI_API_KEY',  getenv('GEMINI_API_KEY') ?: 'YOUR_GEMINI_API_KEY_HERE');
 define('GEMINI_API_URL',  'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent');
 
-// Chuyển khoản SeaBank (mô phỏng): khách quét mã VietQR, admin bấm "Đã nhận tiền" khi tiền về.
-// Đặt biến môi trường SEABANK_ACCOUNT / SEABANK_NAME bằng tài khoản thật trước khi demo.
-define('SEABANK_BIN',     '970440'); // mã ngân hàng SeaBank theo chuẩn VietQR (Napas)
-define('SEABANK_ACCOUNT', getenv('SEABANK_ACCOUNT') ?: '000000000000');
-define('SEABANK_NAME',    getenv('SEABANK_NAME') ?: 'CONG TY ZENTECH (DEMO)');
+// Chuyển khoản qua SePay: khách quét mã QR, SePay gọi POST /webhook/sepay khi tiền về và đơn tự chuyển sang đã thanh toán.
+// Đặt các biến môi trường này theo tài khoản đã liên kết trên my.sepay.vn. Không ghi API Key thật vào mã nguồn.
+define('SEPAY_BANK',    getenv('SEPAY_BANK') ?: 'SeABank'); // tên ngắn theo https://vietqr.app/banks.json
+define('SEPAY_ACCOUNT', getenv('SEPAY_ACCOUNT') ?: '000000000000');
+define('SEPAY_NAME',    getenv('SEPAY_NAME') ?: 'CONG TY ZENTECH (DEMO)');
+define('SEPAY_API_KEY', getenv('SEPAY_API_KEY') ?: ''); // để trống thì webhook từ chối mọi yêu cầu
 
 // Hiển thị lỗi theo môi trường
 if (APP_ENV === 'development') {

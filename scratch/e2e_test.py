@@ -184,7 +184,7 @@ for em,allowed,label in [("donhang@zentech.vn",{"dashboard","orders","returns"},
 sc,_=client(); t=token(sc); req(sc,"POST","/auth/login",{"csrf_token":t,"email":"sanpham@zentech.vn","password":"Zentech@123"})
 t=token(sc,"/admin/products"); s,_,_=req(sc,"POST",f"/admin/orders/update/{oid2}",{"csrf_token":t,"status":"completed"})
 check("Quản lý sản phẩm không gửi được thao tác đơn hàng (403)",s==403,s)
-# chuyển khoản SeaBank: chờ tiền -> admin xác nhận đã nhận tiền -> xác nhận đơn; admin ghi nhận giao thành công
+# chuyển khoản SePay: chờ tiền -> webhook báo tiền về (hoặc admin xác nhận tay) -> xác nhận đơn; admin ghi nhận giao thành công
 uidc=sql(f"select id from users where email='{email}'")
 sql(f"delete ci from cart_items ci join carts ct on ct.id=ci.cart_id where ct.user_id={uidc}")
 H={"X-CSRF-Token":token(c,"/san-pham/"+slug),"X-Requested-With":"XMLHttpRequest"}
@@ -192,15 +192,37 @@ req(c,"POST","/cart/add",{"variant_id":vid,"quantity":1},H); ctok=token(c,"/chec
 req(c,"POST","/order/place",{"csrf_token":ctok,"receiver_name":"E2E","receiver_phone":"0912345678","shipping_address":"1 Test St","payment_method":"bank_transfer"})
 oid4=sql(f"select max(id) from orders where user_id={uidc}"); code4=sql(f"select order_code from orders where id={oid4}")
 st4=lambda: sql(f"select concat(payment_method,'/',payment_status,'/',status) from orders where id={oid4}")
-check("Chuyển khoản SeaBank: đơn chờ thanh toán",st4()=="bank_transfer/unpaid/pending",st4())
-s,b,_=req(c,"GET",f"/orders/{oid4}"); check("Trang đơn hiện mã QR SeaBank, nội dung chuyển khoản là mã đơn",s==200 and "img.vietqr.io/image/970440-" in b and f"addInfo={code4}" in b,s)
+check("Chuyển khoản SePay: đơn chờ thanh toán",st4()=="bank_transfer/unpaid/pending",st4())
+s,b,_=req(c,"GET",f"/orders/{oid4}"); check("Trang đơn hiện mã QR SePay, nội dung chuyển khoản là mã đơn",s==200 and "https://vietqr.app/img?acc=" in b and f"des={code4}" in b,s)
 s,b,_=req(c,"GET",f"/orders/state/{oid4}"); check("API trạng thái đơn trả JSON cho trang tự cập nhật",'"state": "pending|unpaid|0"' in b,b[:80])
 an,_=client(); s,_,_=req(an,"GET",f"/orders/state/{oid4}"); check("Khách chưa đăng nhập không xem được trạng thái đơn",s in(302,401,403),s)
 tok=token(a,f"/admin/orders/detail/{oid4}")
 req(a,"POST",f"/admin/orders/update/{oid4}",{"csrf_token":tok,"status":"confirmed"})
 check("Chưa nhận tiền chuyển khoản thì chưa xác nhận được đơn",st4()=="bank_transfer/unpaid/pending",st4())
+# webhook SePay: chạy máy chủ riêng có API Key thử để không phụ thuộc cấu hình của cổng 8001
+import os, socket
+srv=subprocess.Popen(["/Applications/XAMPP/xamppfiles/bin/php","-S","localhost:8002","-t","public/"],env={**os.environ,"SEPAY_API_KEY":"e2e-key"},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+for _ in range(50):
+    try: socket.create_connection(("localhost",8002),1).close(); break
+    except OSError: time.sleep(.1)
+def hook(key="e2e-key",raw=None,port=8002,**kw):
+    d={"id":900001,"gateway":"SeABank","transactionDate":"2026-12-07 10:00:00","accountNumber":"000000000000","subAccount":"","code":None,"content":f"MBVCB.123.{code4}.CT tu NGUYEN VAN A","transferType":"in","description":"","transferAmount":total4,"accumulated":0,"referenceCode":"FT1",**kw}
+    r=urllib.request.Request(f"http://localhost:{port}/webhook/sepay",data=(raw if raw is not None else json.dumps(d)).encode(),method="POST",headers={"Content-Type":"application/json",**({"Authorization":"Apikey "+key} if key else {})})
+    try: x=urllib.request.urlopen(r); return x.status,json.loads(x.read())["success"]
+    except urllib.error.HTTPError as e: return e.code,json.loads(e.read())["success"]
+total4=int(sql(f"select total_amount from orders where id={oid4}")); U="bank_transfer/unpaid/pending"
+logs4=lambda: int(sql(f"select count(*) from order_status_logs where order_id={oid4} and note like 'SePay #%'"))
+try:
+    r=(hook(key=None),hook(key="sai")); check("Webhook SePay thiếu hoặc sai API Key bị từ chối (401)",r==((401,False),)*2 and st4()==U,(r,st4()))
+    r=hook(raw="khong phai json"); check("Webhook SePay dữ liệu hỏng trả 400",r==(400,False),r)
+    r=(hook(transferType="out"),hook(content="chuyen tien an trua"),hook(content="ZT20200101FFFF")); check("Webhook SePay bỏ qua tiền ra và nội dung không có mã đơn",r==((200,True),)*3 and st4()==U and logs4()==0,(r,st4()))
+    r=hook(id=900002,transferAmount=total4-1000); check("Chuyển thiếu tiền: đơn vẫn chờ, lịch sử ghi số còn thiếu",r==(200,True) and st4()==U and "thiếu 1.000" in sql(f"select note from order_status_logs where order_id={oid4} order by id desc limit 1"),(r,st4()))
+    r=hook(id=90000); check("SePay báo đủ tiền: đơn tự chuyển sang đã thanh toán",r==(200,True) and st4()=="bank_transfer/paid/pending",(r,st4()))
+    n=logs4(); r=hook(id=90000); check("SePay gửi lại cùng giao dịch: không ghi nhận lần hai",r==(200,True) and logs4()==n==2,(r,logs4()))
+finally: srv.terminate()
+sql(f"update orders set payment_status='unpaid' where id={oid4}")
 req(a,"POST",f"/admin/orders/paid/{oid4}",{"csrf_token":tok})
-check("Admin xác nhận đã nhận tiền chuyển khoản",st4()=="bank_transfer/paid/pending",st4())
+check("Admin xác nhận tay đã nhận tiền chuyển khoản",st4()=="bank_transfer/paid/pending",st4())
 for st in ["confirmed","processing","handed_over","shipping","delivered"]: req(a,"POST",f"/admin/orders/update/{oid4}",{"csrf_token":tok,"status":st})
 check("Admin ghi nhận giao thành công theo báo của ĐVVC, bắt đầu tính hạn trả hàng",sql(f"select concat(status,'/',delivered_at is not null) from orders where id={oid4}")=="delivered/1")
 s,b,_=req(c,"GET",f"/orders/state/{oid4}"); check("API trạng thái báo đơn đã đổi",'"state": "delivered|paid|0"' in b,b[:80])
@@ -227,7 +249,7 @@ req(a,"POST",f"/admin/customers/toggle/{sid}",{"csrf_token":tok}); check("Không
 s,_,h=req(c,"GET","/admin"); check("Khách hàng không vào được khu quản trị",s in(302,403),s)
 # cleanup
 for f in sql(f"select evidence_url from order_returns where user_id=(select id from users where email='{email}')").split():
-    import os; os.remove("public"+f) if os.path.exists("public"+f) else None
+    os.remove("public"+f) if os.path.exists("public"+f) else None
 sql(f"delete from orders where user_id in (select id from users where email in ('{email}'))")
 sql(f"delete from users where email in ('{email}','{aemail}')")
 print("\nALL PASS" if ok else "\nSOME FAILED"); sys.exit(0 if ok else 1)

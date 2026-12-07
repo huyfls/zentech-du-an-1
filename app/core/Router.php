@@ -51,6 +51,7 @@ class Router {
         ['GET',  '/orders/state/{id}',         'OrderController',         'state'],
         ['POST', '/orders/received/{id}',      'OrderController',         'received'],
         ['POST', '/orders/return/{id}',        'OrderController',         'requestReturn'],
+        ['POST', '/webhook/sepay',             'WebhookController',       'sepay'],
         ['GET',  '/auth/check-email',          'AuthController',          'checkEmail'],
 
         // Tài khoản cá nhân
@@ -215,8 +216,8 @@ class Router {
                 }
             }
 
-            // --- CSRF: mọi request ghi dữ liệu đều phải có token hợp lệ ---
-            if ($method === 'POST' && !Csrf::verify()) {
+            // --- CSRF: mọi request ghi dữ liệu đều phải có token hợp lệ (webhook SePay xác thực bằng API Key) ---
+            if ($method === 'POST' && $pattern !== '/webhook/sepay' && !Csrf::verify()) {
                 $this->renderError(419, 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.');
                 return;
             }
