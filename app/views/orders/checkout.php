@@ -120,6 +120,7 @@ unset($_SESSION['flash']);
                     <?php foreach ([
                         'cod'    => ['Thanh toán khi nhận hàng (COD)', 'Trả tiền mặt cho shipper khi nhận hàng'],
                         'online' => ['Thanh toán online (thẻ / QR)', 'Bản demo: cổng thanh toán giả lập, đơn được ghi nhận đã thanh toán ngay. Hủy/trả hàng hoàn về ví ZenTech'],
+                        'bank_transfer' => ['Chuyển khoản SeaBank (quét mã QR)', 'Sau khi đặt, trang đơn hàng hiện mã QR SeaBank kèm nội dung chuyển khoản là mã đơn. Đơn được xác nhận khi shop nhận được tiền'],
                         'wallet' => ['Ví ZenTech — số dư ' . number_format($bal, 0, ',', '.') . '₫', 'Trừ thẳng vào số dư ví (tiền hoàn từ đơn hủy/trả hàng)'],
                     ] as $val => [$title, $sub]): ?>
                     <label class="flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition has-[:checked]:border-accent-500 has-[:checked]:bg-accent-500/5 border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 <?= $val === 'wallet' && $bal <= 0 ? 'opacity-60' : '' ?>">

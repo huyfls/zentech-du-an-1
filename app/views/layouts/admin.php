@@ -76,6 +76,14 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
             </a>
             <?php endif; ?>
 
+            <?php if (Acl::can('variants')): ?>
+            <a href="/admin/variants"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition <?= str_starts_with($currentPath, '/admin/variants') ? 'bg-accent-500/10 text-accent-400 border border-accent-500/30' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' ?>">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                <span>Quản lý biến thể</span>
+            </a>
+            <?php endif; ?>
+
             <?php if (Acl::can('orders')): ?>
             <a href="/admin/orders" 
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition <?= str_starts_with($currentPath, '/admin/orders') ? 'bg-accent-500/10 text-accent-400 border border-accent-500/30' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' ?>">
@@ -103,6 +111,14 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                 </svg>
                 <span>Mã giảm giá</span>
+            </a>
+            <?php endif; ?>
+
+            <?php if (Acl::can('customers')): ?>
+            <a href="/admin/customers"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition <?= str_starts_with($currentPath, '/admin/customers') ? 'bg-accent-500/10 text-accent-400 border border-accent-500/30' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' ?>">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-4a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Quản lý khách hàng</span>
             </a>
             <?php endif; ?>
 

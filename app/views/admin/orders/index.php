@@ -129,3 +129,21 @@ foreach (OrderModel::LABELS as $k => $l) $statusTabs[$k] = [$l, $counts[$k] ?? 0
         <?php endif; ?>
     </div>
 </div>
+<div id="new-orders" role="status" class="hidden fixed bottom-6 right-6 z-50 rounded-xl bg-accent-500 text-black text-xs font-bold px-4 py-3 shadow-lg">
+    <a href="/admin/orders?status=pending">Có đơn hàng mới. Bấm để xem.</a>
+</div>
+<script>
+// Báo đơn mới gần thời gian thực: hỏi máy chủ mỗi 10 giây (polling).
+(function () {
+    var last = null, box = document.getElementById('new-orders');
+    function tick() {
+        if (document.hidden) return;
+        fetch('/admin/orders/pulse', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            if (!d) return;
+            if (last !== null && d.last_id > last) box.classList.remove('hidden');
+            last = d.last_id;
+        }).catch(function () {});
+    }
+    tick(); setInterval(tick, 10000);
+})();
+</script>
