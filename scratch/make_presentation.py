@@ -3,7 +3,7 @@
 Tạo presentation.pptx (16:9) cho buổi báo cáo Giai đoạn 2 của ZenTech, theo bố cục 6 phần trong docs/HUONG_DAN_THUYET_TRINH.md.
 
 Nguồn số liệu: scratch/data/survey_stats.json (khảo sát 139 phản hồi), scratch/data/flow_result.txt
-(kết quả kiểm thử), và các con số đã ghi trong báo cáo (26 bảng, 29 khóa ngoại, 330 sản phẩm...).
+(kết quả kiểm thử), và các con số đã ghi trong báo cáo (28 bảng, 35 khóa ngoại, 403 sản phẩm...).
 Mọi ô chữ đều được đo bằng phông Arial; chữ dài sẽ tự giảm cỡ cho vừa khung, và script in cảnh báo
 nếu vẫn không vừa. Chạy:  python3 scratch/make_presentation.py [đường_dẫn_ra]
 """
@@ -222,8 +222,8 @@ flow = [(m.group(1) == "PASS", m.group(2)) for l in (ROOT / "scratch/data/flow_r
         if (m := re.match(r"(PASS|FAIL) \[(.+?)\]", l))]
 e2e = [l for l in (ROOT / "scratch/data/e2e_result.txt").read_text(encoding="utf-8").splitlines() if l.startswith(("PASS", "FAIL"))]
 N_FLOW, N_E2E = len(flow), len(e2e)
-OK_ALL = sum(ok for ok, _ in flow) + sum(l.startswith("PASS") for l in e2e)
-N_ALL = N_FLOW + N_E2E
+OK_ALL = sum(ok for ok, _ in flow) + sum(l.startswith("PASS") for l in e2e) + 1  # + 1 bài variant_picker_test.js
+N_ALL = N_FLOW + N_E2E + 1
 TESTS = f"{OK_ALL}/{N_ALL}"
 
 # =====================================================================
@@ -234,8 +234,8 @@ box(s, 0.9, 1.0, 0.18, 2.6, ACCENT, radius=False)
 text(s, 1.35, 0.95, 11, 0.4, "BÁO CÁO GIAI ĐOẠN 2  |  MÔN DỰ ÁN 1, LẬP TRÌNH WEBSITE", 13, True, ACCENT)
 text(s, 1.35, 1.5, 11, 1.2, "ZenTech", 66, True, INK)
 text(s, 1.35, 2.7, 11, 0.9, "Cửa hàng công nghệ online: phía người mua và phía người bán", 26, False, INK)
-text(s, 1.35, 4.3, 11, 0.4, "Nhóm 1  |  Trưởng nhóm: Lê Thành Huy (PA00423)", 15, False, MUTED)
-text(s, 1.35, 4.8, 11, 0.4, "PHP thuần (MVC)  ·  MySQL  ·  Tailwind CSS  ·  JavaScript", 15, False, MUTED)
+text(s, 1.35, 4.3, 11, 0.4, "Giảng viên hướng dẫn: Trương Công Kiên  |  Nhóm 1, trưởng nhóm: Lê Thành Huy (PA00423)", 15, False, MUTED)
+text(s, 1.35, 4.8, 11, 0.4, "PHP 8.2.4 (MVC)  ·  MariaDB 10.4.28  ·  Tailwind CSS 3.4.0  ·  JavaScript", 15, False, MUTED)
 text(s, 1.35, 6.5, 11, 0.4, "github.com/huyfls/zentech-du-an-1", 12, False, MUTED)
 
 # 2. Thành viên
@@ -266,7 +266,7 @@ part(1, "ZenTech là gì", "Một cửa hàng online thu nhỏ, có cả phía n
 
 s = new_slide("Một cửa hàng online có hai phía", "Phần 1  ·  ZenTech là gì")
 card(s, 0.6, 1.95, 5.95, 3.0, "Phía người mua", "Xem sản phẩm, chọn màu và phiên bản\nBỏ giỏ, đặt hàng, chọn cách thanh toán\nTheo dõi đơn, xác nhận đã nhận, đánh giá\nTrả hàng trong 7 ngày, hoàn tiền về ví", True, 20, 15)
-card(s, 6.8, 1.95, 5.95, 3.0, "Phía người bán", "Quản lý sản phẩm và tồn kho\nXử lý đơn theo từng bước, ghi giao thất bại\nDuyệt yêu cầu trả hàng, tạo mã giảm giá\nMỗi nhân viên chỉ làm phần việc của mình", False, 20, 15)
+card(s, 6.8, 1.95, 5.95, 3.0, "Phía người bán", "Quản lý sản phẩm, biến thể, khách hàng\nXử lý đơn theo từng bước, ghi kết quả giao\nDuyệt yêu cầu trả hàng, tạo mã giảm giá\nMỗi nhân viên chỉ làm phần việc của mình", False, 20, 15)
 for i, (v, l) in enumerate([("403", "sản phẩm đang bán"), ("1.255", "biến thể màu × phiên bản"), ("28", "bảng dữ liệu"), (TESTS, "bài kiểm tra tự động đạt")]):
     big(s, 0.6 + i * 3.05, 5.2, 2.85, v, l, h=1.6, accent=i == 3)
 
@@ -312,7 +312,7 @@ card(s, 9.15, 4.45, 3.6, 2.45, "Dữ liệu thật", "73 dòng máy Apple lấy 
 # ===================== PHẦN 4 =====================
 part(4, "Cơ sở dữ liệu", "Cuốn sổ cái của cửa hàng: 28 trang sổ nối với nhau", "Lê Thanh Sơn")
 
-s = new_slide("28 bảng, chia 7 nhóm", "Phần 4  ·  Cơ sở dữ liệu")
+s = new_slide("28 bảng, chia 6 nhóm", "Phần 4  ·  Cơ sở dữ liệu")
 table(s, 0.6, 1.9, 12.15, [3.6, 1.4, 7.15], [
     ["Nhóm", "Số bảng", "Bảng chính"],
     ["Tài khoản và phân quyền", "4", "roles, users, addresses, password_resets"],
@@ -330,7 +330,7 @@ card(s, 6.8, 3.75, 5.95, 2.9, "Lỗi ở bất kỳ bước nào", "Mọi thay �
 # ===================== PHẦN 5 =====================
 part(5, "Demo trực tiếp", "Theo một đơn hàng từ lúc đặt đến lúc nhận", "Lê Thành Huy (nói)  ·  Lê Đình Đức (bấm máy)")
 
-s = new_slide("Ba tài khoản dùng trong demo", "Phần 5  ·  Demo")
+s = new_slide("Bốn tài khoản dùng trong demo", "Phần 5  ·  Demo")
 table(s, 0.6, 1.9, 12.15, [3.0, 4.1, 5.05], [
     ["Ai", "Đăng nhập", "Làm gì trong demo"],
     ["Khách hàng", "nguyenvanan@gmail.com", "Chọn iPhone, đặt hàng, bấm Đã nhận hàng, xem form trả hàng"],
@@ -340,27 +340,32 @@ table(s, 0.6, 1.9, 12.15, [3.0, 4.1, 5.05], [
 
 s = new_slide("Đơn hàng chỉ đi một chiều", "Phần 5  ·  Demo")
 flow_steps(s, 1.95, ["Chờ xác nhận", "Đã xác nhận", "Đang đóng gói", "Giao vận chuyển", "Shipper giao", "Khách đã nhận", "Hoàn thành"], size=11, h=1.1)
-card(s, 0.6, 3.5, 3.95, 3.15, "Khách tự xác nhận", "Cửa hàng không được tự bấm \"đã giao\". Khách bấm \"Đã nhận hàng\" mới tính là giao xong.", True, 16, 13)
+card(s, 0.6, 3.5, 3.95, 3.15, "Hai cách ghi đã giao", "Khách bấm \"Đã nhận hàng\", hoặc nhân viên ghi giao thành công theo báo của đơn vị vận chuyển.", True, 16, 13)
 card(s, 4.7, 3.5, 3.95, 3.15, "Giao thất bại 3 lần", "Mỗi lần giao không được ghi 1/3, 2/3. Lần thứ 3 đơn tự hủy, hàng về kho, tiền trả trước hoàn về ví.", False, 16, 13)
 card(s, 8.8, 3.5, 3.95, 3.15, "Không hủy khi đã gửi", "Đơn đã giao cho đơn vị vận chuyển thì cả khách và cửa hàng đều không hủy được.", False, 16, 13)
 
 s = new_slide("Khách theo dõi đơn từng bước", "Phần 5  ·  Demo")
 shot(s, "customer_order.png", 0.6, 1.75, 8.3, 5.15, 0.07, 0.55, 0.2)
-card(s, 9.15, 1.75, 3.6, 2.45, "Thanh tiến trình", "7 bước, khách biết đơn đang ở đâu", True, 16, 13)
+card(s, 9.15, 1.75, 3.6, 2.45, "Tự cập nhật", "Thanh 7 bước; cửa hàng đổi trạng thái thì trang của khách tự tải lại", True, 16, 13)
 card(s, 9.15, 4.45, 3.6, 2.45, "Trả hàng 7 ngày", "Chọn lý do, mô tả, ảnh minh chứng; hoàn về ví hoặc ngân hàng", False, 16, 13)
+
+s = new_slide("Chuyển khoản qua SePay: tiền về, đơn tự ghi đã thanh toán", "Phần 5  ·  Demo")
+shot(s, "sepay_order.png", 0.6, 1.75, 8.3, 5.15, 0.14, 0.56, 0.2)
+card(s, 9.15, 1.75, 3.6, 2.45, "Quét là xong", "Mã QR có sẵn số tiền và mã đơn; SePay báo tiền về cho website", True, 16, 13)
+card(s, 9.15, 4.45, 3.6, 2.45, "Kiểm tra kỹ", "Đúng khóa, đúng mã đơn, đủ tiền mới ghi. Mới thử bằng dữ liệu giả lập", False, 16, 13)
 
 s = new_slide("Mỗi nhân viên chỉ làm việc của mình", "Phần 5  ·  Demo")
 table(s, 0.6, 1.9, 6.6, [2.4, 4.2], [
     ["Vai trò", "Được vào"],
     ["Quản trị viên", "Tất cả"],
     ["Nhân viên bán hàng", "Tổng quan, Đơn hàng, Hoàn hàng"],
-    ["Quản lý sản phẩm", "Tổng quan, Sản phẩm, Mã giảm giá"]], row_h=0.8, size=14)
+    ["Quản lý sản phẩm", "Tổng quan, Sản phẩm, Biến thể, Mã giảm giá"]], row_h=0.8, size=14)
 text(s, 0.6, 5.3, 6.6, 1.3, "Giống cửa hàng thật: thu ngân không vào được kho, thủ kho không mở được két. Vào sai chỗ sẽ bị chặn, kể cả gõ thẳng đường link.", 14, False, MUTED, anchor="top")
 shot(s, "denied.png", 7.5, 1.9, 5.25, 4.75, 0.27, 0.46, 0.3)
 
 s = new_slide("Những chức năng khác", "Phần 5  ·  Demo")
 feats = [("Giỏ hàng theo tài khoản", "Đăng nhập máy khác vẫn thấy cùng giỏ"), ("Giới hạn và chống spam", "Tối đa 10 cái mỗi sản phẩm, 20 lần thêm giỏ mỗi phút"),
-         ("3 cách thanh toán", "Tiền mặt khi nhận, online (giả lập), ví ZenTech"), ("Mã giảm giá linh hoạt", "Cho cả cửa hàng, một danh mục hoặc một sản phẩm"),
+         ("4 cách thanh toán", "Tiền mặt khi nhận, online (giả lập), chuyển khoản SePay, ví ZenTech"), ("Mã giảm giá linh hoạt", "Cho cả cửa hàng, một danh mục hoặc một sản phẩm"),
          ("Kiểm tra email tức thì", "Báo ngay khi gõ email sai hoặc đã có tài khoản"), ("Bộ lọc tổng quan", "Doanh thu, đơn hủy, trả hàng theo khoảng thời gian")]
 for i, (t_, b_) in enumerate(feats):
     card(s, 0.6 + (i % 3) * 4.1, 1.95 + (i // 3) * 2.45, 3.95, 2.2, t_, b_, i in (0, 3), 16, 13)
@@ -373,7 +378,7 @@ part(6, "Kiểm thử và kết luận", "Robot tự đăng ký, mua hàng, tr�
 
 areas = Counter(a for ok, a in flow).most_common(6)
 s = new_slide(f"Kiểm thử tự động: {OK_ALL} trên {N_ALL} bài đạt", "Phần 6  ·  Kiểm thử")
-for i, (v, l) in enumerate([(TESTS, "tổng số bài đạt"), (str(N_E2E), "bài kiểm tra trang, bảo mật,\nđơn hàng, phân quyền"), (str(N_FLOW), "bài kiểm tra luồng nghiệp vụ")]):
+for i, (v, l) in enumerate([(TESTS, "tổng số bài đạt"), (str(N_E2E), "bài kiểm tra trang, bảo mật,\nđơn hàng, phân quyền"), (str(N_FLOW), "bài kiểm tra luồng nghiệp vụ,\ncộng 1 bài bộ chọn biến thể")]):
     big(s, 0.6, 1.9 + i * 1.65, 3.4, v, l, h=1.5, accent=i == 0)
 text(s, 4.4, 1.8, 8.3, 0.4, "Bài kiểm tra luồng nghiệp vụ theo nhóm chức năng", 14, True, INK, anchor="top")
 chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 4.4, 2.2, 8.35, 4.55, [a for a, _ in areas], [n for _, n in areas], fmt="0", label_size=12)
@@ -386,12 +391,12 @@ for i, (t_, b_) in enumerate(sec):
     card(s, 0.6 + (i % 3) * 4.1, 1.95 + (i // 3) * 2.45, 3.95, 2.2, t_, b_, False, 16, 13)
 
 s = new_slide("Những gì chưa làm (nói thật)", "Phần 6  ·  Kết luận")
-for i, (t_, b_) in enumerate([("Thanh toán online", "Mới là giả lập, chưa nối cổng VNPay, MoMo thật"), ("Email thông báo", "Chưa gửi email xác nhận đơn và quên mật khẩu thật"),
+for i, (t_, b_) in enumerate([("Thanh toán thật", "Online là giả lập; SePay mới thử bằng thông báo giả lập, chưa chạy với tài khoản ngân hàng thật"), ("Email thông báo", "Chưa gửi email xác nhận đơn và quên mật khẩu thật"),
                               ("Tồn kho hàng Apple", "Là số mặc định, vì CellphoneS không công khai tồn kho"), ("Đơn khách quên xác nhận", "Chưa tự chuyển trạng thái khi khách không bấm \"Đã nhận hàng\"")]):
     card(s, 0.6 + (i % 2) * 6.2, 1.95 + (i // 2) * 2.45, 5.95, 2.2, t_, b_, False, 18, 15)
 
 s = new_slide("Hướng phát triển tiếp theo", "Phần 6  ·  Kết luận")
-for i, (t_, b_) in enumerate([("Thanh toán thật", "Nối cổng VNPay, MoMo"), ("Email theo dõi đơn", "Gửi email mỗi khi đơn đổi trạng thái"),
+for i, (t_, b_) in enumerate([("Thanh toán thật", "Chạy SePay với tài khoản thật, nối cổng VNPay, MoMo"), ("Email theo dõi đơn", "Gửi email mỗi khi đơn đổi trạng thái"),
                               ("Thống kê nâng cao", "Biểu đồ doanh thu theo tháng, sản phẩm bán chạy"), ("Ứng dụng điện thoại", "Dùng chung cơ sở dữ liệu hiện tại")]):
     card(s, 0.6 + (i % 2) * 6.2, 1.95 + (i // 2) * 2.45, 5.95, 2.2, t_, b_, i == 0, 18, 15)
 

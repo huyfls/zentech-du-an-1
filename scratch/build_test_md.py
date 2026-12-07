@@ -10,7 +10,7 @@ flow = []
 for l in (ROOT / "scratch/data/flow_result.txt").read_text(encoding="utf-8").splitlines():
     m = re.match(r"(PASS|FAIL) \[(.+?)\] (.+)", l)
     if m: flow.append((m.group(1) == "PASS", m.group(2), m.group(3)))
-n_all = len(e2e) + len(flow); ok_all = sum(e2e_ok) + sum(f[0] for f in flow)
+n_all = len(e2e) + len(flow) + 1; ok_all = sum(e2e_ok) + sum(f[0] for f in flow) + 1  # + 1 ca variant_picker_test.js
 def n(q): return int(sql(q) or 0)
 today = datetime.date.today().strftime("%d/%m/%Y")
 
@@ -20,7 +20,7 @@ flow_rows = "\n".join(f"| F{i:02d} | {a} | {t} | {'Đạt' if ok else 'Không đ
 md = f"""# Báo Cáo Kiểm Thử Hệ Thống ZenTech
 
 > **Ngày kiểm thử:** {today}  
-> **Môi trường:** PHP 8.2 (máy chủ tích hợp), MariaDB (XAMPP), Chrome; chạy tại `localhost:8001`  
+> **Môi trường:** PHP 8.2.4 (máy chủ tích hợp), MariaDB 10.4.28 (XAMPP), Chrome; chạy tại `localhost:8001`  
 > **Kết quả tự động:** {ok_all} trên {n_all} ca đạt
 
 ---
@@ -31,7 +31,7 @@ md = f"""# Báo Cáo Kiểm Thử Hệ Thống ZenTech
 |---|---|
 | Ca kiểm thử tự động: kiểm tra trang, bảo mật, đơn hàng, quản trị | {sum(e2e_ok)} / {len(e2e)} đạt |
 | Ca kiểm thử tự động: luồng nghiệp vụ (đăng ký, đặt hàng, lọc, admin) | {sum(f[0] for f in flow)} / {len(flow)} đạt |
-| Kiểm thử logic JavaScript: bộ chọn biến thể (Node, `scratch/variant_picker_test.js`) | Đạt |
+| Kiểm thử logic JavaScript: bộ chọn biến thể (Node, `scratch/variant_picker_test.js`) | 1 / 1 đạt |
 | Kiểm thử thủ công trên trình duyệt | Máy tính (khoảng 800px) và điện thoại giả lập (375px); không có thanh cuộn ngang |
 | Rà soát theo checklist thiết kế | 8 checklist: giỏ hàng, thanh toán, đăng nhập, đăng ký, tìm kiếm, 404, báo lỗi nhập liệu, gửi biểu mẫu |
 | Kiểm tra schema | File SQL nạp sạch vào database trống: {n("select count(*) from information_schema.tables where table_schema='zentech_db'")} bảng, {n("select count(*) from information_schema.referential_constraints where constraint_schema='zentech_db'")} khóa ngoại, khớp database đang chạy |
@@ -100,9 +100,9 @@ Dữ liệu sản phẩm lấy từ các trang công khai của CellphoneS làm 
 
 ## 4. Tồn đọng và giới hạn
 
-- **Chưa có:** chức năng quên mật khẩu, mã giảm giá (bảng `coupons` đã thiết kế nhưng ứng dụng chưa dùng), thanh toán trực tuyến thật (ba phương thức hiện chỉ ghi nhận lựa chọn).
+- **Thanh toán:** thanh toán online là giả lập; webhook SePay mới được thử bằng thông báo giả lập đúng định dạng, chưa chạy với tài khoản ngân hàng thật.
+- **Email:** chưa gửi email thật; ở môi trường thử, liên kết đặt lại mật khẩu hiện ngay trên trang.
 - **ZenBot:** khi chưa có khóa API, trả lời bằng bộ câu mẫu theo chủ đề.
-- **Giỏ hàng** lưu trong phiên làm việc, chưa dùng bảng `carts` trong cơ sở dữ liệu.
 - **Chưa kiểm thử:** tải đồng thời nhiều người đặt cùng một sản phẩm; trình duyệt Safari và Firefox; trình đọc màn hình thật.
 - **Ảnh sản phẩm** đã lưu trên máy; 7 sản phẩm mẫu ban đầu không có ảnh nên hiện ảnh thay thế. Giới hạn số tin của ZenBot đếm theo phiên, người xóa cookie sẽ qua mặt được; khi đưa lên mạng cần đếm theo IP.
 - **Form thêm, sửa sản phẩm** của quản trị chưa giữ lại dữ liệu đã nhập khi báo lỗi.

@@ -43,7 +43,7 @@ Khi thầy hỏi một từ chuyên môn, dùng cách giải thích bên phải.
 | SQL injection | Kẻ xấu gõ lệnh vào ô tìm kiếm để phá sổ. Chặn bằng cách luôn tách "lệnh" và "dữ liệu" (PDO có tham số) |
 | CSRF | Trang lạ lừa trình duyệt bấm hộ bạn. Chặn bằng một mã bí mật đi kèm mỗi form |
 | Phân quyền | Thu ngân không vào được kho, thủ kho không vào được két tiền |
-| Kiểm thử tự động | Một "robot" tự đăng ký, mua hàng, hủy đơn... rồi kiểm tra kết quả. ZenTech có 188 bài kiểm tra, đều đạt |
+| Kiểm thử tự động | Một "robot" tự đăng ký, mua hàng, hủy đơn... rồi kiểm tra kết quả. ZenTech có 211 bài kiểm tra, đều đạt |
 
 ---
 
@@ -58,7 +58,7 @@ Chia đúng 6 phần, mỗi phần một người nói, theo `docs/PHAN_CONG_NHO
 | 3 | Thiết kế giao diện | 1,5 phút | Nguyễn Văn Phong | Tối giản, sáng, một màu nhấn xanh; 19 màn hình |
 | 4 | Cơ sở dữ liệu | 2 phút | Lê Thanh Sơn | 28 bảng; sản phẩm → biến thể; đặt hàng trong một giao dịch |
 | 5 | **Demo trực tiếp** | 6 phút | Lê Thành Huy nói, Lê Đình Đức bấm máy | Đi theo kịch bản ở Phần 4 |
-| 6 | Kiểm thử, hạn chế, kết luận | 2 phút | Hoàng Bách Khoa (kiểm thử), Trịnh Đức Duy (hạn chế, kết luận) | 188/188 đạt; nói thật phần chưa làm; hướng phát triển |
+| 6 | Kiểm thử, hạn chế, kết luận | 2 phút | Hoàng Bách Khoa (kiểm thử), Trịnh Đức Duy (hạn chế, kết luận) | 211/211 đạt; nói thật phần chưa làm; hướng phát triển |
 
 **Mẹo chia vai:** người nói và người bấm máy tách riêng. Người nói nhìn thầy, không nhìn màn hình. Người bấm chỉ bấm theo lời người nói.
 
@@ -77,7 +77,7 @@ Chia đúng 6 phần, mỗi phần một người nói, theo `docs/PHAN_CONG_NHO
 > "Dữ liệu nằm trong MySQL với 28 bảng. Có thể hình dung như cuốn sổ có 28 trang. Quan trọng nhất là: sản phẩm có nhiều biến thể, ví dụ iPhone 18 Pro có 4 màu nhân 4 dung lượng. Mỗi biến thể có giá và tồn kho riêng. Khi đặt hàng, hệ thống trừ kho, tạo đơn và ghi lịch sử trong một giao dịch: lỗi ở đâu thì quay lại hết, không bao giờ có chuyện trừ kho mà không có đơn."
 
 **Phần 6 – Kết luận**
-> "Nhóm viết 188 bài kiểm tra tự động, gồm đăng nhập, giỏ hàng, đặt hàng, trả hàng, phân quyền và bảo mật; tất cả đều đạt. Những phần chưa làm: thanh toán online mới là giả lập, chưa nối cổng thật; tồn kho sản phẩm Apple là số mặc định. Hướng tiếp theo là nối cổng thanh toán thật và gửi email thông báo đơn hàng. Em cảm ơn thầy đã lắng nghe."
+> "Nhóm viết 211 bài kiểm tra tự động, gồm đăng nhập, giỏ hàng, đặt hàng, trả hàng, phân quyền và bảo mật; tất cả đều đạt. Những phần chưa làm: thanh toán online mới là giả lập; chuyển khoản SePay mới thử bằng thông báo giả lập, chưa chạy với tài khoản ngân hàng thật; tồn kho sản phẩm Apple là số mặc định. Hướng tiếp theo là chạy SePay với tài khoản thật, nối cổng thanh toán và gửi email thông báo đơn hàng. Em cảm ơn thầy đã lắng nghe."
 
 ---
 
@@ -104,12 +104,12 @@ Demo là phần ghi điểm nhất. **Tập đúng kịch bản này ít nhất 
 | 2 | Bấm **Điện Thoại** → **iPhone 18 Pro** | "Khách vào trang sản phẩm. Dữ liệu 73 dòng máy Apple nhóm lấy từ CellphoneS." |
 | 3 | Bấm đổi màu, đổi dung lượng 512GB | "Chọn màu và dung lượng, giá và ảnh đổi theo ngay. Tổ hợp nào hết hàng sẽ bị gạch." |
 | 4 | Bấm **Thêm vào giỏ** với số lượng 12 | "Mỗi sản phẩm chỉ mua tối đa 10 cái, hệ thống tự chỉnh và báo cho khách." |
-| 5 | Mở giỏ hàng → **Thanh toán** | "Thông tin giao hàng tự điền từ địa chỉ mặc định. Có 3 cách thanh toán: tiền mặt khi nhận, online và ví ZenTech." |
+| 5 | Mở giỏ hàng → **Thanh toán** | "Thông tin giao hàng tự điền từ địa chỉ mặc định. Có 4 cách thanh toán: tiền mặt khi nhận, online, chuyển khoản SePay bằng mã QR và ví ZenTech." |
 | 6 | Chọn COD → **Đặt hàng** | "Đặt hàng xong, kho bị trừ ngay trong cùng một giao dịch." |
 | 7 | Cửa sổ B (nhân viên bán hàng): **Quản lý đơn hàng** → đơn vừa đặt | "Đây là nhân viên bán hàng. Menu chỉ có Đơn hàng và Hoàn hàng, không thấy phần Sản phẩm." |
 | 8 | Bấm lần lượt: Đã xác nhận → Đang đóng gói → Giao đơn vị vận chuyển → Shipper đang giao | "Trạng thái chỉ đi một chiều, không quay lại được. Đã giao cho đơn vị vận chuyển thì không hủy được nữa." |
 | 9 | Bấm **Giao thất bại** 1 lần | "Shipper giao không được thì ghi lần 1. Đủ 3 lần, đơn tự hủy và hàng về kho." |
-| 10 | Cửa sổ A: vào đơn hàng → **Đã nhận hàng** | "Cửa hàng không được tự bấm đã giao; chính khách xác nhận đã nhận. Sau đó khách được đánh giá và có 7 ngày để trả hàng." |
+| 10 | Cửa sổ A: vào đơn hàng → **Đã nhận hàng** | "Khách xác nhận đã nhận hàng; nếu đơn vị vận chuyển báo giao thành công thì nhân viên cũng ghi được. Sau đó khách được đánh giá và có 7 ngày để trả hàng." |
 | 11 | Mở phần **Yêu cầu trả hàng**, chỉ cho xem form (không cần gửi) | "Trả hàng phải chọn lý do, mô tả và tải ảnh minh chứng; tiền hoàn về ví hoặc tài khoản ngân hàng." |
 | 12 | Cửa sổ C (quản lý sản phẩm): gõ thẳng `localhost:8001/admin/orders` | "Quản lý sản phẩm cố vào trang đơn hàng thì bị chặn: mỗi người chỉ làm việc của mình." |
 | 13 | Cửa sổ C: **Mã giảm giá** → chọn "Áp dụng cho: Một danh mục" | "Mã giảm giá có thể áp dụng cho cả cửa hàng, một danh mục hoặc một sản phẩm." |
@@ -124,7 +124,7 @@ Demo là phần ghi điểm nhất. **Tập đúng kịch bản này ít nhất 
 | Trang trắng hoặc lỗi kết nối database | Bình tĩnh: "Em khởi động lại máy chủ ạ." Kiểm tra MySQL trong XAMPP còn xanh không, chạy lại `2_chay_web.bat` |
 | Bấm nhầm trang | "Em quay lại bước trước ạ." – không cần xin lỗi nhiều lần |
 | Quên mật khẩu | Dán từ file ghi chú để sẵn trên máy |
-| Mất mạng | Website chạy trên máy nên không cần mạng; chỉ cần MySQL đang chạy |
+| Mất mạng | Website chạy trên máy nên không cần mạng, chỉ cần MySQL đang chạy; riêng ảnh mã QR SePay cần mạng |
 | Thầy hỏi giữa chừng | Dừng demo, trả lời, rồi nói "em xin tiếp tục ở bước..." |
 
 ---
@@ -136,17 +136,19 @@ Mỗi câu chỉ cần trả lời 2–3 câu. Nếu không biết, nói: **"Ph�
 | Thầy hỏi | Trả lời ngắn |
 |---|---|
 | Vì sao chọn đề tài này? | Khảo sát 139 người: khó hiểu thông số và khó so sánh phiên bản là hai khó khăn lớn nhất, nên web tập trung vào thông số, chọn biến thể và so sánh. |
-| Web viết bằng gì? | PHP thuần theo mô hình MVC, cơ sở dữ liệu MySQL, giao diện HTML với Tailwind CSS. Không dùng framework để hiểu rõ từng phần. |
+| Web viết bằng gì? | PHP 8.2.4 theo mô hình MVC, cơ sở dữ liệu MariaDB 10.4.28 (tương thích MySQL), giao diện HTML với Tailwind CSS 3.4.0. Không dùng framework để hiểu rõ từng phần. |
 | Hai người cùng mua món cuối cùng thì sao? | Đặt hàng có khóa dòng: người đến trước mua được, người sau được báo hết hàng. Không bao giờ bán âm kho. |
 | Mật khẩu lưu thế nào? | Băm bằng bcrypt, cửa hàng không biết mật khẩu thật của khách. |
 | Chống tấn công thế nào? | Truy vấn có tham số chống SQL injection; mã bảo vệ chống CSRF; đăng nhập sai 5 lần khóa 15 phút; tự đăng xuất khi không thao tác (khách 2 giờ, admin 30 phút). |
 | Phân quyền làm thế nào? | Mỗi tài khoản có một vai trò. Trước khi vào bất kỳ trang quản trị nào, hệ thống kiểm tra vai trò có được vào mục đó không; không được thì báo lỗi 403. |
-| Vì sao admin không được bấm "đã giao"? | Tránh cửa hàng tự xác nhận giao khi khách chưa nhận. Khách bấm "Đã nhận hàng" mới tính là giao xong. |
+| Ai xác nhận đơn đã giao? | Khách bấm "Đã nhận hàng", hoặc nhân viên ghi giao thành công theo báo của đơn vị vận chuyển. Từ lúc đó tính 7 ngày trả hàng. |
+| Chuyển khoản SePay hoạt động ra sao? | Mã QR có sẵn số tiền và mã đơn. Tiền về, SePay gửi thông báo tới web; web kiểm tra khóa bí mật, mã đơn, số tiền rồi ghi đã thanh toán. Hiện mới thử bằng thông báo giả lập. |
+| Trang đơn tự cập nhật thế nào? | JavaScript hỏi máy chủ mỗi 8 giây, trạng thái đổi thì tự tải lại trang. |
 | Trả hàng hoạt động ra sao? | Trong 7 ngày sau khi nhận, khách gửi lý do, mô tả, ảnh. Nhân viên duyệt thì hàng về kho và hoàn tiền; từ chối thì đơn hoàn thành. |
 | Giỏ hàng lưu ở đâu? | Lưu trong database theo tài khoản, nên đăng nhập máy khác vẫn thấy cùng giỏ. |
 | Dữ liệu sản phẩm lấy từ đâu? | Sản phẩm gaming gear nhập tay; 73 dòng máy Apple lấy từ CellphoneS bằng script, chỉ dùng cho mục đích học tập. |
-| Kiểm thử thế nào? | 188 bài kiểm tra tự động chạy trên web thật, cộng kiểm tra giao diện bằng trình duyệt. Tất cả đạt. |
-| Phần nào chưa làm được? | Thanh toán online chưa nối cổng thật; chưa gửi email thông báo; tồn kho Apple là số mặc định. |
+| Kiểm thử thế nào? | 211 bài kiểm tra tự động chạy trên web thật, cộng kiểm tra giao diện bằng trình duyệt. Tất cả đạt. |
+| Phần nào chưa làm được? | Thanh toán online chưa nối cổng thật; SePay chưa chạy với tài khoản thật; chưa gửi email thông báo; tồn kho Apple là số mặc định. |
 | Nếu làm tiếp sẽ làm gì? | Nối cổng VNPay/MoMo, gửi email theo dõi đơn, trang thống kê doanh thu theo tháng. |
 
 ---
@@ -157,14 +159,16 @@ Mọi thứ đã có trong thư mục `NOP_BAI_GIAI_DOAN_2/`:
 
 | File | Dùng khi nào |
 |---|---|
-| `01_Bao_Cao_Giai_Doan_2_ZenTech.docx` | Báo cáo chính để nộp. Mục 10 là phần mới 25/11 và 30/11 |
+| `01_Bao_Cao_Du_An_1_ZenTech.docx` | Báo cáo chính để nộp |
 | `02_Huong_Dan_Chay_Tren_Windows.docx` | Gửi thành viên để cài và tập demo |
 | `03_Bao_Cao_Kiem_Thu_ZenTech.docx` | Khi thầy hỏi "kiểm thử thế nào", mở file này |
 | `04_Slide_Thuyet_Trinh.pptx` | Slide thuyết trình (xem lưu ý bên dưới) |
 | `05_Checklist_Cong_Viec_25_11_2026.docx` | Danh sách việc đã làm, để trả lời "nhóm làm được những gì" |
+| `06_Huong_Dan_Thuyet_Trinh.docx` | Chính là file này |
+| `07_Ca_Kiem_Thu_ZenTech.xlsx` | Danh sách đầy đủ 211 ca kiểm thử |
 | `ZenTech_SourceCode.zip` + `2_Database/` | Source code và cơ sở dữ liệu nộp kèm |
 
-> **Slide:** `04_Slide_Thuyet_Trinh.pptx` (28 slide) đi đúng 6 phần ở Phần 3. Mỗi phần mở bằng một slide số lớn ghi "Người trình bày" – đến slide đó là đến lượt bạn. Sửa dòng "Người trình bày: người phụ trách..." thành tên thật trước buổi báo cáo (sửa trong `scratch/make_presentation.py` rồi chạy lại, hoặc sửa thẳng trong PowerPoint).
+> **Slide:** `04_Slide_Thuyet_Trinh.pptx` (29 slide) đi đúng 6 phần ở Phần 3. Mỗi phần mở bằng một slide số lớn ghi "Người trình bày" – đến slide đó là đến lượt bạn. Sửa dòng "Người trình bày: người phụ trách..." thành tên thật trước buổi báo cáo (sửa trong `scratch/make_presentation.py` rồi chạy lại, hoặc sửa thẳng trong PowerPoint).
 
 ### Số liệu nên thuộc
 
@@ -174,7 +178,7 @@ Mọi thứ đã có trong thư mục `NOP_BAI_GIAI_DOAN_2/`:
 | 403 | Sản phẩm đang bán (73 dòng máy Apple) |
 | 1.255 | Biến thể (màu × phiên bản) |
 | 28 | Bảng trong cơ sở dữ liệu |
-| 188/188 | Bài kiểm tra tự động đạt |
+| 211/211 | Bài kiểm tra tự động đạt |
 | 3 | Vai trò quản trị: quản trị viên, nhân viên bán hàng, quản lý sản phẩm |
 | 7 ngày | Hạn trả hàng |
 | 10 | Số lượng tối đa mỗi sản phẩm trong giỏ |
