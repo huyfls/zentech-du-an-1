@@ -22,7 +22,7 @@ Khảo sát nhằm trả lời ba câu hỏi để định hướng thiết kế
 
 ### Độ tuổi
 
-![Độ tuổi](tuần 1 - dự án 1/bieu_do_khao_sat/age.png)
+![Độ tuổi](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/age.png)
 
 | Lựa chọn | Số phản hồi | Tỷ lệ |
 |---|---|---|
@@ -35,7 +35,7 @@ Nhóm 18 đến 28 tuổi chiếm **82.7%** mẫu, trong đó 18 đến 22 tuổ
 
 ### Nghề nghiệp
 
-![Nghề nghiệp](tuần 1 - dự án 1/bieu_do_khao_sat/job.png)
+![Nghề nghiệp](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/job.png)
 
 | Lựa chọn | Số phản hồi | Tỷ lệ |
 |---|---|---|
@@ -54,7 +54,7 @@ Học sinh, sinh viên là nhóm lớn nhất (40.3%), tiếp theo là nhân vi�
 
 ### Mục đích sử dụng gear
 
-![Mục đích sử dụng gear](tuần 1 - dự án 1/bieu_do_khao_sat/purpose.png)
+![Mục đích sử dụng gear](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/purpose.png)
 
 | Lựa chọn | Số phản hồi | Tỷ lệ |
 |---|---|---|
@@ -67,7 +67,7 @@ Phần lớn mua để chơi game, và hơn một phần tư vừa chơi game v�
 
 ### Loại gear quan tâm nhất
 
-![Loại gear quan tâm nhất](tuần 1 - dự án 1/bieu_do_khao_sat/gear_focus.png)
+![Loại gear quan tâm nhất](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/gear_focus.png)
 
 | Lựa chọn | Số phản hồi | Tỷ lệ |
 |---|---|---|
@@ -82,7 +82,7 @@ Bàn phím và chuột chiếm **73.4%**. Tai nghe, lót chuột, ghế và bàn
 
 ### Ngân sách cho một món gear
 
-![Ngân sách cho một món gear](tuần 1 - dự án 1/bieu_do_khao_sat/budget.png)
+![Ngân sách cho một món gear](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/budget.png)
 
 | Lựa chọn | Số phản hồi | Tỷ lệ |
 |---|---|---|
@@ -95,7 +95,7 @@ Bàn phím và chuột chiếm **73.4%**. Tai nghe, lót chuột, ghế và bàn
 
 ### Kiểu kết nối ưa thích
 
-![Kiểu kết nối ưa thích](tuần 1 - dự án 1/bieu_do_khao_sat/connect.png)
+![Kiểu kết nối ưa thích](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/connect.png)
 
 | Lựa chọn | Số phản hồi | Tỷ lệ |
 |---|---|---|
@@ -112,7 +112,7 @@ Bàn phím và chuột chiếm **73.4%**. Tai nghe, lót chuột, ghế và bàn
 
 ### Mức quan trọng của các yếu tố (thang 1 đến 5)
 
-![Mức quan trọng](tuần 1 - dự án 1/bieu_do_khao_sat/muc_do_quan_trong.png)
+![Mức quan trọng](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/muc_do_quan_trong.png)
 
 | Yếu tố | Điểm trung bình | Tỷ lệ chấm 4 đến 5 |
 |---|---|---|
@@ -126,7 +126,7 @@ Thông số kỹ thuật có điểm cao nhất (3.78), nhưng chênh lệch gi�
 
 ### Khó khăn lớn nhất khi mua gear online
 
-![Khó khăn lớn nhất khi mua gear online](tuần 1 - dự án 1/bieu_do_khao_sat/pain_point.png)
+![Khó khăn lớn nhất khi mua gear online](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/pain_point.png)
 
 | Lựa chọn | Số phản hồi | Tỷ lệ |
 |---|---|---|
@@ -140,7 +140,7 @@ Ba khó khăn đứng đầu có tỷ lệ gần nhau (25% đến 27%): không b
 
 ### Mức hứng thú với trợ lý AI tư vấn gear
 
-![Mức hứng thú với trợ lý AI tư vấn gear](tuần 1 - dự án 1/bieu_do_khao_sat/ai_feature.png)
+![Mức hứng thú với trợ lý AI tư vấn gear](../NOP_BAI_GIAI_DOAN_1/2_Google_Form_va_phan_tich/bieu_do/ai_feature.png)
 
 | Lựa chọn | Số phản hồi | Tỷ lệ |
 |---|---|---|

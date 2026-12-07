@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tạo presentation.pptx (16:9) cho buổi báo cáo Giai đoạn 2 của ZenTech, theo bố cục 6 phần trong docs/HUONG_DAN_THUYET_TRINH.md.
+Tạo NOP_BAI_GIAI_DOAN_2/04_Slide_Thuyet_Trinh.pptx (16:9) cho buổi báo cáo Giai đoạn 2 của ZenTech, theo bố cục 6 phần trong docs/HUONG_DAN_THUYET_TRINH.md.
 
 Nguồn số liệu: scratch/data/survey_stats.json (khảo sát 139 phản hồi), scratch/data/flow_result.txt
 (kết quả kiểm thử), và các con số đã ghi trong báo cáo (28 bảng, 35 khóa ngoại, 403 sản phẩm...).
@@ -20,7 +20,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt, Emu
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "presentation.pptx"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "NOP_BAI_GIAI_DOAN_2/04_Slide_Thuyet_Trinh.pptx"
 STATS = json.loads((ROOT / "scratch/data/survey_stats.json").read_text(encoding="utf-8"))["questions"]
 
 # ---------- bảng màu: nền sáng, chữ đậm, một màu nhấn ----------
