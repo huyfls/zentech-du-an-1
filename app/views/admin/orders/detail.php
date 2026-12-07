@@ -26,13 +26,19 @@ $statuses = OrderModel::LABELS;
 <?php $next = OrderModel::TRANSITIONS[$order['status']] ?? []; ?>
 <?php if ($order['status'] === 'delivered' && OrderModel::canReturn($order)) $next = []; ?>
             <div class="text-xs text-zinc-400">Trạng thái hiện tại: <strong class="text-white"><?= e($statuses[$order['status']] ?? $order['status']) ?></strong></div>
+<?php if (OrderModel::awaitingTransfer($order)): ?>
+            <form action="/admin/orders/paid/<?= $order['id'] ?>" method="POST" onsubmit="return confirm('Xác nhận đã nhận <?= number_format($order['total_amount'], 0, ',', '.') ?>₫ chuyển khoản với nội dung <?= e($order['order_code']) ?>?')">
+                <?= Csrf::field() ?>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20">Đã nhận tiền chuyển khoản</button>
+            </form>
+<?php endif; ?>
 <?php if ($next): ?>
             <div class="flex flex-wrap justify-end gap-2">
                 <?php foreach ($next as $k): ?>
                 <form action="/admin/orders/update/<?= $order['id'] ?>" method="POST" <?= $k === 'cancelled' ? 'onsubmit="return confirm(\'Hủy đơn này? Hàng sẽ được cộng lại vào kho.\')"' : '' ?>>
                     <?= Csrf::field() ?><input type="hidden" name="status" value="<?= $k ?>">
                     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold transition <?= $k === 'cancelled' ? 'bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20' : 'bg-accent-500 hover:bg-accent-400 text-black' ?>">
-                        <?= $k === 'cancelled' ? 'Hủy đơn' : 'Chuyển sang: ' . e($statuses[$k]) ?>
+                        <?= $k === 'cancelled' ? 'Hủy đơn' : ($k === 'delivered' ? 'Giao thành công (ĐVVC báo)' : 'Chuyển sang: ' . e($statuses[$k])) ?>
                     </button>
                 </form>
                 <?php endforeach; ?>
@@ -46,7 +52,7 @@ $statuses = OrderModel::LABELS;
                     Giao thất bại (<?= (int) $order['fail_count'] ?>/<?= OrderModel::MAX_FAILS ?>)
                 </button>
             </form>
-            <?php if ($order['status'] === 'shipping'): ?><p class="text-[11px] text-zinc-500">Đơn chuyển sang "Đã nhận hàng" khi khách bấm xác nhận trên website.</p><?php endif; ?>
+            <?php if ($order['status'] === 'shipping'): ?><p class="text-[11px] text-zinc-500">Đơn sang "Đã nhận hàng" khi khách bấm xác nhận, hoặc khi admin bấm "Giao thành công" theo báo cáo của đơn vị vận chuyển.</p><?php endif; ?>
 <?php elseif ($order['status'] === 'delivered'): ?>
             <p class="text-[11px] text-zinc-500">Khách nhận hàng lúc <?= date('d/m/Y H:i', strtotime($order['delivered_at'])) ?>.
                 <?= OrderModel::canReturn($order) ? 'Còn trong hạn ' . OrderModel::RETURN_DAYS . ' ngày trả hàng, chưa thể hoàn thành.' : 'Đã hết hạn trả hàng.' ?></p>
@@ -161,3 +167,4 @@ $statuses = OrderModel::LABELS;
         </div>
     <?php endif; ?>
 </div>
+<script src="/assets/js/order-live.js" data-url="/admin/orders/state/<?= (int) $order['id'] ?>" data-state="<?= e(OrderModel::stateKey($order)) ?>" defer></script>

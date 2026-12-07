@@ -70,6 +70,21 @@ $canReturn = OrderModel::canReturn($order);
     <?php if ((int) $order['fail_count'] > 0 && in_array($order['status'], ['handed_over', 'shipping'], true)): ?>
         <div class="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">Giao hàng thất bại <?= (int) $order['fail_count'] ?>/<?= OrderModel::MAX_FAILS ?> lần. Vui lòng giữ máy để shipper liên hệ; thất bại <?= OrderModel::MAX_FAILS ?> lần đơn sẽ bị hủy.</div>
     <?php endif; ?>
+    <?php if (OrderModel::awaitingTransfer($order)):
+        $qr = 'https://vietqr.app/img?' . http_build_query(['acc' => SEPAY_ACCOUNT, 'bank' => SEPAY_BANK, 'amount' => (int) $order['total_amount'], 'des' => $order['order_code'], 'template' => 'compact']); ?>
+        <div class="mb-6 p-5 rounded-2xl bg-zinc-900/60 border border-accent-500/30 flex flex-col sm:flex-row gap-5 items-center">
+            <img src="<?= e($qr) ?>" alt="Mã QR chuyển khoản SePay cho đơn <?= e($order['order_code']) ?>" class="w-48 h-48 rounded-xl bg-white p-2 object-contain">
+            <div class="text-xs space-y-1.5 text-zinc-300">
+                <h3 class="text-sm font-bold text-white">Chuyển khoản qua SePay để hoàn tất đơn</h3>
+                <div>Ngân hàng: <strong class="text-white"><?= e(SEPAY_BANK) ?></strong></div>
+                <div>Số tài khoản: <strong class="font-mono text-white"><?= e(SEPAY_ACCOUNT) ?></strong></div>
+                <div>Chủ tài khoản: <strong class="text-white"><?= e(SEPAY_NAME) ?></strong></div>
+                <div>Số tiền: <strong class="text-accent-400"><?= number_format($order['total_amount'], 0, ',', '.') ?>₫</strong></div>
+                <div>Nội dung: <strong class="font-mono text-white"><?= e($order['order_code']) ?></strong></div>
+                <p class="text-zinc-500 pt-1">Quét mã bằng ứng dụng ngân hàng bất kỳ. Giữ nguyên số tiền và nội dung; trang này tự cập nhật ngay sau khi SePay báo tiền đã về.</p>
+            </div>
+        </div>
+    <?php endif; ?>
     <?php if ($order['status'] === 'cancelled' && !empty($order['cancelled_reason'])): ?>
         <div class="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-xs text-red-400">Lý do hủy: <?= e($order['cancelled_reason']) ?><?= $order['payment_status'] === 'refunded' ? ' — tiền đã được hoàn vào ví ZenTech.' : '' ?></div>
     <?php endif; ?>
@@ -188,3 +203,4 @@ $canReturn = OrderModel::canReturn($order);
         </div>
     </div>
 </div>
+<script src="/assets/js/order-live.js" data-url="/orders/state/<?= (int) $order['id'] ?>" data-state="<?= e(OrderModel::stateKey($order)) ?>" defer></script>

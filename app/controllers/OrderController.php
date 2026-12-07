@@ -100,7 +100,7 @@ class OrderController extends BaseController
         if (empty($shippingAddress)) {
             $errors[] = 'Vui lòng nhập địa chỉ giao hàng.';
         }
-        if (!in_array($paymentMethod, ['cod', 'online', 'wallet'], true)) {
+        if (!in_array($paymentMethod, ['cod', 'online', 'wallet', 'bank_transfer'], true)) {
             $errors[] = 'Phương thức thanh toán không hợp lệ.';
         }
 
@@ -191,6 +191,18 @@ class OrderController extends BaseController
         $return = $st->fetch() ?: null;
 
         $this->render('orders/detail', compact('order', 'return'));
+    }
+
+    /** GET (JSON) - trạng thái hiện tại của đơn của chính khách, cho trang chi tiết tự cập nhật. */
+    public function state(int $id): void
+    {
+        $this->requireLogin();
+        $o = $this->orderModel->getById($id);
+        if (!$o || (int) $o['user_id'] !== (int) $_SESSION['user_id']) {
+            $this->renderJson(['state' => null], 404);
+            return;
+        }
+        $this->renderJson(['state' => OrderModel::stateKey($o)]);
     }
 
     /**

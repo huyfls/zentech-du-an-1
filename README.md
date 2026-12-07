@@ -52,6 +52,16 @@ Website không cần internet: Tailwind, phông chữ và ảnh sản phẩm đ�
 
 Mặc định dùng cấu hình XAMPP (MySQL `root`, không mật khẩu, `APP_ENV=development` khi chạy ở `localhost`). Trên máy chủ thật đặt biến môi trường: `APP_ENV`, `APP_URL`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `GEMINI_API_KEY`, và dùng tài khoản MySQL riêng thay vì `root`.
 
+### Thanh toán chuyển khoản qua SePay
+
+Trang đơn hàng hiện mã QR; khi tiền về, SePay gọi `POST /webhook/sepay` và đơn tự chuyển sang đã thanh toán. Cần làm một lần:
+
+1. Tạo tài khoản ở [my.sepay.vn](https://my.sepay.vn), liên kết tài khoản ngân hàng (hoặc bật Test Mode để dùng giao dịch mô phỏng).
+2. Đặt biến môi trường rồi chạy lại web: `SEPAY_BANK` (ví dụ `SeABank`, theo [danh sách](https://vietqr.app/banks.json)), `SEPAY_ACCOUNT`, `SEPAY_NAME`, `SEPAY_API_KEY` (chuỗi bí mật tự đặt, không ghi vào mã nguồn).
+3. Trên SePay, thêm webhook: sự kiện *Có tiền vào*, URL `https://<địa chỉ web>/webhook/sepay`, kiểu xác thực *API Key* với đúng khóa ở bước 2, định dạng JSON. SePay không gọi được vào `localhost`, cần một địa chỉ công khai (máy chủ thật hoặc Cloudflare Tunnel).
+
+Chưa đặt `SEPAY_API_KEY` thì webhook từ chối mọi yêu cầu; nhân viên vẫn có nút "Đã nhận tiền" để xác nhận tay.
+
 ## Kiểm thử
 
 Khi website đang chạy ở `localhost:8001`:

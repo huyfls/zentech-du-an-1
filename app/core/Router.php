@@ -48,8 +48,10 @@ class Router {
         ['GET',  '/don-hang/{id}',             'OrderController',         'detail'],
         ['GET',  '/orders/{id}',               'OrderController',         'detail'],
         ['POST', '/orders/cancel/{id}',        'OrderController',         'cancel'],
+        ['GET',  '/orders/state/{id}',         'OrderController',         'state'],
         ['POST', '/orders/received/{id}',      'OrderController',         'received'],
         ['POST', '/orders/return/{id}',        'OrderController',         'requestReturn'],
+        ['POST', '/webhook/sepay',             'WebhookController',       'sepay'],
         ['GET',  '/auth/check-email',          'AuthController',          'checkEmail'],
 
         // Tài khoản cá nhân
@@ -100,6 +102,10 @@ class Router {
         ['GET',  '/admin/products/edit/{id}',  'AdminProductController',  'edit'],
         ['POST', '/admin/products/edit/{id}',  'AdminProductController',  'update'],
         ['POST', '/admin/products/delete/{id}','AdminProductController',  'delete'],
+        ['GET',  '/admin/variants',            'AdminProductController',  'variants'],
+        ['POST', '/admin/variants/update/{id}','AdminProductController',  'updateVariant'],
+        ['GET',  '/admin/customers',           'AdminCustomerController', 'index'],
+        ['POST', '/admin/customers/toggle/{id}','AdminCustomerController','toggle'],
         ['GET',  '/admin/orders',              'AdminOrderController',    'index'],
         ['GET',  '/admin/orders/detail/{id}',  'AdminOrderController',    'detail'],
         ['GET',  '/admin/coupons',             'AdminCouponController',   'index'],
@@ -109,6 +115,9 @@ class Router {
         ['GET',  '/404',                       'ErrorController',         'notFound'],
         ['POST', '/admin/orders/update/{id}',  'AdminOrderController',    'updateStatus'],
         ['POST', '/admin/orders/failed/{id}',  'AdminOrderController',    'deliveryFailed'],
+        ['POST', '/admin/orders/paid/{id}',    'AdminOrderController',    'markPaid'],
+        ['GET',  '/admin/orders/state/{id}',   'AdminOrderController',    'state'],
+        ['GET',  '/admin/orders/pulse',        'AdminOrderController',    'pulse'],
         ['GET',  '/admin/returns',             'AdminOrderController',    'returns'],
         ['POST', '/admin/returns/{id}',        'AdminOrderController',    'resolveReturn'],
     ];
@@ -207,8 +216,8 @@ class Router {
                 }
             }
 
-            // --- CSRF: mọi request ghi dữ liệu đều phải có token hợp lệ ---
-            if ($method === 'POST' && !Csrf::verify()) {
+            // --- CSRF: mọi request ghi dữ liệu đều phải có token hợp lệ (webhook SePay xác thực bằng API Key) ---
+            if ($method === 'POST' && $pattern !== '/webhook/sepay' && !Csrf::verify()) {
                 $this->renderError(419, 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.');
                 return;
             }

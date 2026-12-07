@@ -78,13 +78,15 @@ class AdminOrderController extends BaseController
         if ($this->orderModel->updateStatus($id, $status, (int) $_SESSION['user_id'])) {
             $this->setFlash('success', 'Đã cập nhật trạng thái đơn hàng: ' . $label[$status] . '.');
         } else {
-            $q = $this->pdo->prepare('SELECT status, delivered_at FROM orders WHERE id = ?');
+            $q = $this->pdo->prepare('SELECT status, delivered_at, payment_method, payment_status FROM orders WHERE id = ?');
             $q->execute([$id]);
             $cur = $q->fetch();
             if (!$cur) {
                 $this->setFlash('error', 'Không tìm thấy đơn hàng.');
             } elseif (!isset($label[$status])) {
                 $this->setFlash('error', 'Trạng thái bạn chọn không tồn tại.');
+            } elseif ($status === 'confirmed' && OrderModel::awaitingTransfer($cur)) {
+                $this->setFlash('error', 'Đơn chuyển khoản chưa nhận được tiền. Chờ SePay báo tiền về, hoặc kiểm tra tài khoản rồi bấm "Đã nhận tiền" trước khi xác nhận đơn.');
             } elseif ($status === 'completed' && $cur['status'] === 'delivered') {
                 $this->setFlash('error', 'Khách vẫn còn trong hạn ' . OrderModel::RETURN_DAYS . ' ngày trả hàng, chưa thể đánh dấu hoàn thành.');
             } else {
@@ -94,6 +96,28 @@ class AdminOrderController extends BaseController
             }
         }
 
+        $this->redirect('/admin/orders/detail/' . $id);
+    }
+
+    /** GET (JSON) - trạng thái hiện tại của đơn, cho trang chi tiết tự cập nhật. */
+    public function state(int $id): void
+    {
+        $o = $this->orderModel->getById($id);
+        $this->renderJson(['state' => $o ? OrderModel::stateKey($o) : null]);
+    }
+
+    /** GET (JSON) - đơn mới nhất và số đơn chờ xác nhận, cho danh sách đơn báo có đơn mới. */
+    public function pulse(): void
+    {
+        $r = $this->pdo->query("SELECT COALESCE(MAX(id), 0) AS last_id, SUM(status = 'pending') AS pending FROM orders")->fetch();
+        $this->renderJson(['last_id' => (int) $r['last_id'], 'pending' => (int) $r['pending']]);
+    }
+
+    /** POST - Xác nhận tay đã nhận tiền chuyển khoản. */
+    public function markPaid(int $id): void
+    {
+        $ok = $this->orderModel->markTransferPaid($id, (int) $_SESSION['user_id']);
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Đã ghi nhận tiền chuyển khoản, giờ có thể xác nhận đơn.' : 'Đơn này không chờ tiền chuyển khoản.');
         $this->redirect('/admin/orders/detail/' . $id);
     }
 
