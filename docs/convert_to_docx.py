@@ -1,4 +1,3 @@
-import hashlib
 import os
 import re
 from docx import Document
@@ -162,14 +161,6 @@ def md_to_docx(md_path, docx_path, doc_title=None):
 
     def flush_code():
         nonlocal in_code_block, code_lines, code_lang
-        if code_lines and code_lang == "mermaid":
-            # Sơ đồ Mermaid: dùng ảnh đã vẽ bởi scratch/render_mermaid.py (tên ảnh là mã băm nội dung)
-            key = hashlib.md5("".join(code_lines).rstrip().encode()).hexdigest()[:10]
-            img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hinh_ve", key + ".png")
-            if os.path.exists(img_path):
-                add_fitted_picture(doc, img_path)
-                code_lines = []; in_code_block = False; code_lang = ""
-                return
         if code_lines:
             code_text = "".join(code_lines).rstrip()
             tbl = doc.add_table(rows=1, cols=1)
@@ -354,39 +345,15 @@ def md_to_docx(md_path, docx_path, doc_title=None):
 
 def main():
     docs_dir = os.path.dirname(os.path.abspath(__file__))
-    week1 = os.path.join(docs_dir, "tuần 1 - dự án 1")
-    # (file md, tên file Word trong thư mục "tuần 1 - dự án 1"). File md trong docs/ là nguồn; Word chỉ nằm ở thư mục nộp.
-    jobs = [
-        ("ZenTech_Quyet_Dinh_De_Tai.md",   "01_Quyet_Dinh_De_Tai_ZenTech.docx"),
-        ("ZenTech_UIUX_Specification.md",  "02_Dac_Ta_Thiet_Ke_UIUX_ZenTech.docx"),
-        ("ZenTech_Database_Design.md",     "04_Thiet_Ke_Kien_Truc_Co_So_Du_Lieu.docx"),
-        ("ZenTech_DataDictionary.md",      "05_Tu_Dien_Du_Lieu_Data_Dictionary.docx"),
-        ("ZenTech_ERD_Mermaid.md",         "06_So_Do_Quan_He_Thuc_The_ERD.docx"),
-        ("ZenTech_Phan_Tich_Khao_Sat.md",  "08_Phan_Tich_Khao_Sat_ZenTech.docx"),
-        ("ZenTech_Bao_Cao_Kiem_Thu.md",    "09_Bao_Cao_Kiem_Thu_He_Thong_ZenTech.docx"),
-        ("ZenTech_SQL_PHP_PDO.md",         "10_SQL_PHP_PDO_ZenTech.docx"),
-    ]
-    for md, out_week in jobs:
-        md_file = os.path.join(docs_dir, md)
-        if os.path.exists(md_file):
-            md_to_docx(md_file, os.path.join(week1, out_week))
-
-    # Báo cáo tổng hợp: đề tài, khảo sát, CSDL, ERD, từ điển dữ liệu, UI/UX, kiểm thử, mã nguồn truy vấn
-    combined_md = os.path.join(docs_dir, "_temp_combined.md")
-    with open(combined_md, "w", encoding="utf-8") as out_f:
-        out_f.write("# Báo Cáo Môn Học Dự Án 1, Giai Đoạn 1\n\n")
-        out_f.write("## Đề tài: Website kinh doanh Gaming Gear và phụ kiện công nghệ, ZenTech\n\n")
-        out_f.write("> **Sinh viên thực hiện:** ZenTech Dev Team  \n")
-        out_f.write("> **Kiến trúc:** PHP thuần (MVC), MySQL 8.0+ (InnoDB), Tailwind CSS, Vanilla JS, REST API trợ lý AI  \n\n---\n\n")
-        for fname in ["ZenTech_Quyet_Dinh_De_Tai.md", "ZenTech_Phan_Tich_Khao_Sat.md", "ZenTech_UIUX_Specification.md",
-                      "ZenTech_Database_Design.md", "ZenTech_ERD_Mermaid.md", "ZenTech_DataDictionary.md",
-                      "ZenTech_SQL_PHP_PDO.md", "ZenTech_Bao_Cao_Kiem_Thu.md"]:
-            fpath = os.path.join(docs_dir, fname)
-            if os.path.exists(fpath):
-                with open(fpath, "r", encoding="utf-8") as inf:
-                    out_f.write(inf.read() + "\n\n---\n\n")
-    md_to_docx(combined_md, os.path.join(week1, "00_BAO_CAO_TONG_HOP_GIAI_DOAN_1_ZENTECH.docx"))
-    os.remove(combined_md)
+    out_dir = os.path.join(os.path.dirname(docs_dir), "NOP_BAI_GIAI_DOAN_2")
+    # File md trong docs/ là nguồn; Word chỉ nằm ở thư mục nộp.
+    for md, out in [
+        ("HUONG_DAN_CHAY_TREN_WINDOWS.md", "02_Huong_Dan_Chay_Tren_Windows.docx"),
+        ("ZenTech_Bao_Cao_Kiem_Thu.md",    "03_Bao_Cao_Kiem_Thu_ZenTech.docx"),
+        ("CHECKLIST_THU_4_25_11_2026.md",  "05_Checklist_Cong_Viec_25_11_2026.docx"),
+        ("HUONG_DAN_THUYET_TRINH.md",      "06_Huong_Dan_Thuyet_Trinh.docx"),
+    ]:
+        md_to_docx(os.path.join(docs_dir, md), os.path.join(out_dir, out))
     print("Đã tạo xong các file Word.")
 
 

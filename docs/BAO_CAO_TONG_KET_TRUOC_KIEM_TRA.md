@@ -111,7 +111,7 @@ Muốn thầy xem từ máy khác: bật tunnel (`~/bin/cloudflared tunnel --url
 
 ## 5. Kiểm thử và bảo mật
 
-**159 trên 159 ca kiểm thử tự động đạt** (`scratch/e2e_test.py`, `scratch/flow_tests.py`). Danh sách đầy đủ ở `09_Bao_Cao_Kiem_Thu_He_Thong_ZenTech.docx`.
+**159 trên 159 ca kiểm thử tự động đạt** (`scratch/e2e_test.py`, `scratch/flow_tests.py`). Danh sách đầy đủ ở `docs/ZenTech_Bao_Cao_Kiem_Thu.md`.
 
 ### 5.1 Đăng nhập và tài khoản: đã kiểm tra từng tình huống
 

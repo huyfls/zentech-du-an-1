@@ -1,8 +1,8 @@
 # Báo Cáo Kiểm Thử Hệ Thống ZenTech
 
-> **Ngày kiểm thử:** 30/11/2026  
-> **Môi trường:** PHP 8.2 (máy chủ tích hợp), MariaDB (XAMPP), Chrome; chạy tại `localhost:8001`  
-> **Kết quả tự động:** 188 trên 188 ca đạt
+> **Ngày kiểm thử:** 07/12/2026  
+> **Môi trường:** PHP 8.2.4 (máy chủ tích hợp), MariaDB 10.4.28 (XAMPP), Chrome; chạy tại `localhost:8001`  
+> **Kết quả tự động:** 211 trên 211 ca đạt
 
 ---
 
@@ -10,9 +10,9 @@
 
 | Chỉ số | Kết quả |
 |---|---|
-| Ca kiểm thử tự động: kiểm tra trang, bảo mật, đơn hàng, quản trị | 88 / 88 đạt |
-| Ca kiểm thử tự động: luồng nghiệp vụ (đăng ký, đặt hàng, lọc, admin) | 100 / 100 đạt |
-| Kiểm thử logic JavaScript: bộ chọn biến thể (Node, `scratch/variant_picker_test.js`) | Đạt |
+| Ca kiểm thử tự động: kiểm tra trang, bảo mật, đơn hàng, quản trị | 109 / 109 đạt |
+| Ca kiểm thử tự động: luồng nghiệp vụ (đăng ký, đặt hàng, lọc, admin) | 101 / 101 đạt |
+| Kiểm thử logic JavaScript: bộ chọn biến thể (Node, `scratch/variant_picker_test.js`) | 1 / 1 đạt |
 | Kiểm thử thủ công trên trình duyệt | Máy tính (khoảng 800px) và điện thoại giả lập (375px); không có thanh cuộn ngang |
 | Rà soát theo checklist thiết kế | 8 checklist: giỏ hàng, thanh toán, đăng nhập, đăng ký, tìm kiếm, 404, báo lỗi nhập liệu, gửi biểu mẫu |
 | Kiểm tra schema | File SQL nạp sạch vào database trống: 28 bảng, 35 khóa ngoại, khớp database đang chạy |
@@ -27,7 +27,7 @@
 | Thông số kỹ thuật (EAV) | 1834 |
 | Thương hiệu | 34 |
 | Người dùng | 5 |
-| Đơn hàng | 8 |
+| Đơn hàng | 10 |
 
 Dữ liệu sản phẩm lấy từ các trang công khai của CellphoneS làm dữ liệu mẫu. Tồn kho, lượt bán và lượt xem là số giả lập.
 
@@ -35,7 +35,7 @@ Dữ liệu sản phẩm lấy từ các trang công khai của CellphoneS làm 
 
 ## 2. Kết quả kiểm thử tự động
 
-### 2.1 Trang, bảo mật, đơn hàng, quản trị (88 ca)
+### 2.1 Trang, bảo mật, đơn hàng, quản trị (109 ca)
 
 | Mã | Nội dung kiểm tra | Kết quả |
 |---|---|---|
@@ -85,8 +85,8 @@ Dữ liệu sản phẩm lấy từ các trang công khai của CellphoneS làm 
 | E44 | không có cảnh báo PHP tại /admin/products | Đạt |
 | E45 | Truy cập /admin/orders trả về 200 | Đạt |
 | E46 | không có cảnh báo PHP tại /admin/orders | Đạt |
-| E47 | Truy cập /admin/orders/detail/174 trả về 200 | Đạt |
-| E48 | không có cảnh báo PHP tại /admin/orders/detail/174 | Đạt |
+| E47 | Truy cập /admin/orders/detail/212 trả về 200 | Đạt |
+| E48 | không có cảnh báo PHP tại /admin/orders/detail/212 | Đạt |
 | E49 | Truy cập /admin/products/create trả về 200 | Đạt |
 | E50 | không có cảnh báo PHP tại /admin/products/create | Đạt |
 | E51 | Trang đơn hàng admin không có cảnh báo PHP | Đạt |
@@ -95,40 +95,61 @@ Dữ liệu sản phẩm lấy từ các trang công khai của CellphoneS làm 
 | E54 | Sau cập nhật chuyển về trang chi tiết đơn | Đạt |
 | E55 | Chuỗi trạng thái một chiều đến shipper đang giao | Đạt |
 | E56 | Đang giao thì admin không hủy được đơn | Đạt |
-| E57 | Admin không được bấm đã giao hàng | Đạt |
-| E58 | Ghi nhận giao thất bại lần 1, đơn vẫn đang giao | Đạt |
-| E59 | Khách không hủy được đơn đã giao cho vận chuyển | Đạt |
-| E60 | Khách bấm Đã nhận hàng: đơn sang đã nhận, COD tính đã thanh toán | Đạt |
-| E61 | Đơn đã nhận hàng cho phép khách đánh giá sản phẩm | Đạt |
-| E62 | Còn hạn trả hàng thì admin chưa hoàn thành được | Đạt |
-| E63 | Trả hàng mô tả quá ngắn bị từ chối | Đạt |
-| E64 | Ảnh minh chứng không phải ảnh thật bị từ chối | Đạt |
-| E65 | Gửi yêu cầu trả hàng có ảnh minh chứng | Đạt |
-| E66 | Tab Hoàn hàng của admin hiện yêu cầu | Đạt |
-| E67 | Duyệt trả hàng: đơn đã trả, hàng về kho | Đạt |
-| E68 | Duyệt trả hàng: tiền hoàn vào ví ZenTech | Đạt |
-| E69 | Thanh toán bằng ví: đơn đã thanh toán, ví bị trừ | Đạt |
-| E70 | Giao thất bại 3 lần: đơn hủy, hàng về kho, tiền về ví | Đạt |
-| E71 | Thêm 12 cái bị giới hạn còn 10 | Đạt |
-| E72 | Trình duyệt thứ hai đăng nhập cùng tài khoản thấy cùng giỏ | Đạt |
-| E73 | Mã của danh mục khác bị từ chối | Đạt |
-| E74 | Mã đúng danh mục được áp dụng | Đạt |
-| E75 | Bộ lọc dashboard chạy, không cảnh báo PHP | Đạt |
-| E76 | Bộ lọc dashboard bỏ qua ngày sai | Đạt |
-| E77 | Kiểm tra email: báo email đã được dùng | Đạt |
-| E78 | Kiểm tra email: báo sai định dạng | Đạt |
-| E79 | Thanh toán điền sẵn địa chỉ mặc định | Đạt |
-| E80 | Mã của sản phẩm khác bị từ chối | Đạt |
-| E81 | Mã đúng sản phẩm được giảm 50.000đ | Đạt |
-| E82 | Chống spam: lần thêm giỏ thứ 21 trong 1 phút bị chặn (429) | Đạt |
-| E83 | Nhân viên bán hàng chỉ vào đúng khu vực được phân | Đạt |
-| E84 | Thanh menu của Nhân viên bán hàng chỉ hiện mục được phép | Đạt |
-| E85 | Quản lý sản phẩm chỉ vào đúng khu vực được phân | Đạt |
-| E86 | Thanh menu của Quản lý sản phẩm chỉ hiện mục được phép | Đạt |
-| E87 | Quản lý sản phẩm không gửi được thao tác đơn hàng (403) | Đạt |
-| E88 | Khách hàng không vào được khu quản trị | Đạt |
+| E57 | Ghi nhận giao thất bại lần 1, đơn vẫn đang giao | Đạt |
+| E58 | Khách không hủy được đơn đã giao cho vận chuyển | Đạt |
+| E59 | Khách bấm Đã nhận hàng: đơn sang đã nhận, COD tính đã thanh toán | Đạt |
+| E60 | Đơn đã nhận hàng cho phép khách đánh giá sản phẩm | Đạt |
+| E61 | Còn hạn trả hàng thì admin chưa hoàn thành được | Đạt |
+| E62 | Trả hàng mô tả quá ngắn bị từ chối | Đạt |
+| E63 | Ảnh minh chứng không phải ảnh thật bị từ chối | Đạt |
+| E64 | Gửi yêu cầu trả hàng có ảnh minh chứng | Đạt |
+| E65 | Tab Hoàn hàng của admin hiện yêu cầu | Đạt |
+| E66 | Duyệt trả hàng: đơn đã trả, hàng về kho | Đạt |
+| E67 | Duyệt trả hàng: tiền hoàn vào ví ZenTech | Đạt |
+| E68 | Thanh toán bằng ví: đơn đã thanh toán, ví bị trừ | Đạt |
+| E69 | Giao thất bại 3 lần: đơn hủy, hàng về kho, tiền về ví | Đạt |
+| E70 | Thêm 12 cái bị giới hạn còn 10 | Đạt |
+| E71 | Trình duyệt thứ hai đăng nhập cùng tài khoản thấy cùng giỏ | Đạt |
+| E72 | Mã của danh mục khác bị từ chối | Đạt |
+| E73 | Mã đúng danh mục được áp dụng | Đạt |
+| E74 | Bộ lọc dashboard chạy, không cảnh báo PHP | Đạt |
+| E75 | Bộ lọc dashboard bỏ qua ngày sai | Đạt |
+| E76 | Kiểm tra email: báo email đã được dùng | Đạt |
+| E77 | Kiểm tra email: báo sai định dạng | Đạt |
+| E78 | Thanh toán điền sẵn địa chỉ mặc định | Đạt |
+| E79 | Mã của sản phẩm khác bị từ chối | Đạt |
+| E80 | Mã đúng sản phẩm được giảm 50.000đ | Đạt |
+| E81 | Chống spam: lần thêm giỏ thứ 21 trong 1 phút bị chặn (429) | Đạt |
+| E82 | Nhân viên bán hàng chỉ vào đúng khu vực được phân | Đạt |
+| E83 | Thanh menu của Nhân viên bán hàng chỉ hiện mục được phép | Đạt |
+| E84 | Quản lý sản phẩm chỉ vào đúng khu vực được phân | Đạt |
+| E85 | Thanh menu của Quản lý sản phẩm chỉ hiện mục được phép | Đạt |
+| E86 | Quản lý sản phẩm không gửi được thao tác đơn hàng (403) | Đạt |
+| E87 | Chuyển khoản SePay: đơn chờ thanh toán | Đạt |
+| E88 | Trang đơn hiện mã QR SePay, nội dung chuyển khoản là mã đơn | Đạt |
+| E89 | API trạng thái đơn trả JSON cho trang tự cập nhật | Đạt |
+| E90 | Khách chưa đăng nhập không xem được trạng thái đơn | Đạt |
+| E91 | Chưa nhận tiền chuyển khoản thì chưa xác nhận được đơn | Đạt |
+| E92 | Webhook SePay thiếu hoặc sai API Key bị từ chối (401) | Đạt |
+| E93 | Webhook SePay dữ liệu hỏng trả 400 | Đạt |
+| E94 | Webhook SePay bỏ qua tiền ra và nội dung không có mã đơn | Đạt |
+| E95 | Chuyển thiếu tiền: đơn vẫn chờ, lịch sử ghi số còn thiếu | Đạt |
+| E96 | SePay báo đủ tiền: đơn tự chuyển sang đã thanh toán | Đạt |
+| E97 | SePay gửi lại cùng giao dịch: không ghi nhận lần hai | Đạt |
+| E98 | Admin xác nhận tay đã nhận tiền chuyển khoản | Đạt |
+| E99 | Admin ghi nhận giao thành công theo báo của ĐVVC, bắt đầu tính hạn trả hàng | Đạt |
+| E100 | API trạng thái báo đơn đã đổi | Đạt |
+| E101 | API báo đơn mới trả mã đơn mới nhất | Đạt |
+| E102 | Tab biến thể tìm được theo SKU | Đạt |
+| E103 | Tab biến thể: giá khuyến mãi lớn hơn giá gốc bị từ chối | Đạt |
+| E104 | Tab biến thể: lưu giá và tồn kho mới | Đạt |
+| E105 | Trang khách hàng tìm được theo email | Đạt |
+| E106 | Khóa tài khoản khách: khách bị đăng xuất | Đạt |
+| E107 | Mở khóa tài khoản khách | Đạt |
+| E108 | Không khóa được tài khoản nhân viên từ trang khách hàng | Đạt |
+| E109 | Khách hàng không vào được khu quản trị | Đạt |
 
-### 2.2 Luồng nghiệp vụ (100 ca)
+### 2.2 Luồng nghiệp vụ (101 ca)
 
 | Mã | Khu vực | Nội dung kiểm tra | Kết quả |
 |---|---|---|---|
@@ -202,36 +223,37 @@ Dữ liệu sản phẩm lấy từ các trang công khai của CellphoneS làm 
 | F68 | Thêm nhanh | Trang chi tiết có thanh mua hàng cho điện thoại | Đạt |
 | F69 | Yêu thích | Chưa lưu gì: hiện trạng thái trống có nút xem sản phẩm | Đạt |
 | F70 | Yêu thích | Bấm tim: lưu sản phẩm, trả về số lượng | Đạt |
-| F71 | Yêu thích | Trang Yêu thích liệt kê sản phẩm đã lưu và hiện số trên header | Đạt |
-| F72 | Yêu thích | Thẻ sản phẩm có nút tim kèm nhãn và trạng thái | Đạt |
-| F73 | Yêu thích | Bấm lần hai: bỏ khỏi danh sách | Đạt |
-| F74 | So sánh | So sánh 3 sản phẩm: có đủ tên cả ba, bảng có tiêu đề cột/hàng | Đạt |
-| F75 | So sánh | Hàng khác nhau được đánh dấu, có ô lọc điểm khác biệt | Đạt |
-| F76 | So sánh | Quá 3 sản phẩm: chỉ lấy 3 đầu | Đạt |
-| F77 | So sánh | Chỉ 1 sản phẩm hoặc id sai: báo cần ít nhất 2, không lỗi | Đạt |
-| F78 | So sánh | Thẻ sản phẩm có nút So sánh | Đạt |
-| F79 | Tiếp cận | Ô số lượng, ô tìm kiếm, ô ZenBot và nút gửi đều có nhãn | Đạt |
-| F80 | Tiếp cận | Trang đăng nhập, đăng ký, quên mật khẩu, 404 có h1 và mô tả meta | Đạt |
-| F81 | Giao diện | Trang chủ: tiêu đề lớn căn giữa và ô loại sản phẩm | Đạt |
-| F82 | Giao diện | Trang sản phẩm: thanh con cố định có tên, đường tắt và nút Mua | Đạt |
-| F83 | Giao diện | Các đích của đường tắt tồn tại (tổng quan, tab, liên quan) | Đạt |
-| F84 | Giao diện | Tệp apple.css được nạp và phục vụ | Đạt |
-| F85 | Giao diện | Tiêu đề lớn thống nhất ở các trang danh sách, giỏ, yêu thích, đăng nhập, đăng ký, 404 | Đạt |
-| F86 | Giao diện | Đã bỏ hiệu ứng vòng tròn khi bấm | Đạt |
-| F87 | Giao diện | Trang 404 không bị mã hóa ký tự hai lần | Đạt |
-| F88 | Chi tiết | Admin khóa tài khoản khi khách đang đăng nhập: bị đăng xuất ở lần tải trang kế tiếp, có thông báo | Đạt |
-| F89 | Chi tiết | Giá đổi sau khi đã bỏ vào giỏ: giỏ hiện giá mới và báo cho khách | Đạt |
-| F90 | Chi tiết | Sửa số lượng vượt kho: giảm về đúng số còn và báo lý do | Đạt |
-| F91 | Chi tiết | Đăng xuất xóa giỏ hàng (người sau trên cùng máy không thấy) | Đạt |
-| F92 | Admin mã giảm giá | Xem danh sách mã | Đạt |
-| F93 | Admin mã giảm giá | Tạo mã mới (tự viết hoa) | Đạt |
-| F94 | Admin mã giảm giá | Từ chối mã trùng | Đạt |
-| F95 | Admin mã giảm giá | Từ chối giảm trên 100% | Đạt |
-| F96 | Admin mã giảm giá | Bật/tắt mã | Đạt |
-| F97 | Hồi quy | Trường form dạng mảng không làm trang lỗi nghiêm trọng | Đạt |
-| F98 | Hồi quy | Tham số URL dạng mảng (?sort[]=x, ?q[]=a) không có cảnh báo PHP | Đạt |
-| F99 | Hồi quy | Đăng xuất đổi mã phiên | Đạt |
-| F100 | Hồi quy | Phí ship tính theo giá hiện tại trong database, không theo giá cũ trong giỏ | Đạt |
+| F71 | Yêu thích | Hai phiên truy cập độc lập không dùng chung danh sách yêu thích | Đạt |
+| F72 | Yêu thích | Trang Yêu thích liệt kê sản phẩm đã lưu và hiện số trên header | Đạt |
+| F73 | Yêu thích | Thẻ sản phẩm có nút tim kèm nhãn và trạng thái | Đạt |
+| F74 | Yêu thích | Bấm lần hai: bỏ khỏi danh sách | Đạt |
+| F75 | So sánh | So sánh 3 sản phẩm: có đủ tên cả ba, bảng có tiêu đề cột/hàng | Đạt |
+| F76 | So sánh | Hàng khác nhau được đánh dấu, có ô lọc điểm khác biệt | Đạt |
+| F77 | So sánh | Quá 3 sản phẩm: chỉ lấy 3 đầu | Đạt |
+| F78 | So sánh | Chỉ 1 sản phẩm hoặc id sai: báo cần ít nhất 2, không lỗi | Đạt |
+| F79 | So sánh | Thẻ sản phẩm có nút So sánh | Đạt |
+| F80 | Tiếp cận | Ô số lượng, ô tìm kiếm, ô ZenBot và nút gửi đều có nhãn | Đạt |
+| F81 | Tiếp cận | Trang đăng nhập, đăng ký, quên mật khẩu, 404 có h1 và mô tả meta | Đạt |
+| F82 | Giao diện | Trang chủ: tiêu đề lớn căn giữa và ô loại sản phẩm | Đạt |
+| F83 | Giao diện | Trang sản phẩm: thanh con cố định có tên, đường tắt và nút Mua | Đạt |
+| F84 | Giao diện | Các đích của đường tắt tồn tại (tổng quan, tab, liên quan) | Đạt |
+| F85 | Giao diện | Tệp apple.css được nạp và phục vụ | Đạt |
+| F86 | Giao diện | Tiêu đề lớn thống nhất ở các trang danh sách, giỏ, yêu thích, đăng nhập, đăng ký, 404 | Đạt |
+| F87 | Giao diện | Đã bỏ hiệu ứng vòng tròn khi bấm | Đạt |
+| F88 | Giao diện | Trang 404 không bị mã hóa ký tự hai lần | Đạt |
+| F89 | Chi tiết | Admin khóa tài khoản khi khách đang đăng nhập: bị đăng xuất ở lần tải trang kế tiếp, có thông báo | Đạt |
+| F90 | Chi tiết | Giá đổi sau khi đã bỏ vào giỏ: giỏ hiện giá mới và báo cho khách | Đạt |
+| F91 | Chi tiết | Sửa số lượng vượt kho: giảm về đúng số còn và báo lý do | Đạt |
+| F92 | Chi tiết | Đăng xuất xóa giỏ hàng (người sau trên cùng máy không thấy) | Đạt |
+| F93 | Admin mã giảm giá | Xem danh sách mã | Đạt |
+| F94 | Admin mã giảm giá | Tạo mã mới (tự viết hoa) | Đạt |
+| F95 | Admin mã giảm giá | Từ chối mã trùng | Đạt |
+| F96 | Admin mã giảm giá | Từ chối giảm trên 100% | Đạt |
+| F97 | Admin mã giảm giá | Bật/tắt mã | Đạt |
+| F98 | Hồi quy | Trường form dạng mảng không làm trang lỗi nghiêm trọng | Đạt |
+| F99 | Hồi quy | Tham số URL dạng mảng (?sort[]=x, ?q[]=a) không có cảnh báo PHP | Đạt |
+| F100 | Hồi quy | Đăng xuất đổi mã phiên | Đạt |
+| F101 | Hồi quy | Phí ship tính theo giá hiện tại trong database, không theo giá cũ trong giỏ | Đạt |
 
 ---
 
@@ -267,9 +289,9 @@ Dữ liệu sản phẩm lấy từ các trang công khai của CellphoneS làm 
 
 ## 4. Tồn đọng và giới hạn
 
-- **Chưa có:** chức năng quên mật khẩu, mã giảm giá (bảng `coupons` đã thiết kế nhưng ứng dụng chưa dùng), thanh toán trực tuyến thật (ba phương thức hiện chỉ ghi nhận lựa chọn).
+- **Thanh toán:** thanh toán online là giả lập; webhook SePay mới được thử bằng thông báo giả lập đúng định dạng, chưa chạy với tài khoản ngân hàng thật.
+- **Email:** chưa gửi email thật; ở môi trường thử, liên kết đặt lại mật khẩu hiện ngay trên trang.
 - **ZenBot:** khi chưa có khóa API, trả lời bằng bộ câu mẫu theo chủ đề.
-- **Giỏ hàng** lưu trong phiên làm việc, chưa dùng bảng `carts` trong cơ sở dữ liệu.
 - **Chưa kiểm thử:** tải đồng thời nhiều người đặt cùng một sản phẩm; trình duyệt Safari và Firefox; trình đọc màn hình thật.
 - **Ảnh sản phẩm** đã lưu trên máy; 7 sản phẩm mẫu ban đầu không có ảnh nên hiện ảnh thay thế. Giới hạn số tin của ZenBot đếm theo phiên, người xóa cookie sẽ qua mặt được; khi đưa lên mạng cần đếm theo IP.
 - **Form thêm, sửa sản phẩm** của quản trị chưa giữ lại dữ liệu đã nhập khi báo lỗi.

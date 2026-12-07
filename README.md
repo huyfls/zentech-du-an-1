@@ -18,9 +18,9 @@
 ```
 app/            controllers, models, views, core (Router, BaseController, BaseModel, Csrf)
 config/         app.php (cấu hình), database.php (kết nối PDO)
-database/       zentech_schema.sql (26 bảng, 10 sản phẩm mẫu), zentech_full_dump.sql (dữ liệu đầy đủ)
+database/       zentech_schema.sql (28 bảng, 10 sản phẩm mẫu), zentech_full_dump.sql (dữ liệu đầy đủ)
 public/         index.php (điểm vào), assets (css, js, vendor, fonts), uploads/products (ảnh sản phẩm), api/ai-assistant.php
-docs/           tài liệu nguồn (.md), bản mẫu giao diện; thư mục "tuần 1 - dự án 1" chứa file nộp (Word, PDF, khảo sát)
+docs/           báo cáo Dự án 1, tài liệu nguồn (.md), bản mẫu giao diện (index.html, chạy trên GitHub Pages)
 scratch/        script kiểm thử, thu thập và nạp dữ liệu, phân tích khảo sát
 PRODUCT.md      mô tả sản phẩm và người dùng mục tiêu
 ```
@@ -80,7 +80,7 @@ Tên, giá và ảnh lấy từ các trang công khai của CellphoneS làm dữ
 
 ## Tài liệu
 
-Tài liệu Giai đoạn 1 nằm trong `docs/tuần 1 - dự án 1/`; bắt đầu từ `README_CHUAN_BI_BAO_CAO_GIAI_DOAN_1.md` (danh sách file, kịch bản trình bày, câu hỏi dự kiến). Sửa file `.md` trong `docs/` rồi chạy `python3 docs/convert_to_docx.py` để sinh lại file Word. Phân tích khảo sát: `python3 scratch/analyze_survey.py`. Ảnh giao diện: `scratch/capture_screens.py`. Sơ đồ Mermaid: `scratch/render_mermaid.py`.
+File đã nộp nằm trong `NOP_BAI_GIAI_DOAN_1/` và `NOP_BAI_GIAI_DOAN_2/`. Sửa file `.md` trong `docs/` rồi chạy `python3 docs/convert_to_docx.py` để sinh lại file Word Giai đoạn 2. Slide: `python3 scratch/make_presentation.py`. Phân tích khảo sát: `python3 scratch/analyze_survey.py`.
 
 ## Chạy trên Windows (thành viên nhóm)
 

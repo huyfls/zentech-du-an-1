@@ -251,75 +251,75 @@ graph LR
 
 Ảnh chụp từ website đang chạy (dữ liệu từ database). Toàn bộ 24 ảnh gốc nằm trong thư mục `hinh_anh_giao_dien`.
 
-![Trang chủ: tiêu đề, sản phẩm nổi bật có giá và nút mua, chính sách thật, mua theo loại, sản phẩm nổi bật, ZenBot, hàng mới về.](tuần 1 - dự án 1/hinh_anh_giao_dien/01_trang_chu.png)
+![Trang chủ: tiêu đề, sản phẩm nổi bật có giá và nút mua, chính sách thật, mua theo loại, sản phẩm nổi bật, ZenBot, hàng mới về.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/01_trang_chu.png)
 
 *Hình 1. Trang chủ: tiêu đề, sản phẩm nổi bật có giá và nút mua, chính sách thật, mua theo loại, sản phẩm nổi bật, ZenBot, hàng mới về.*
 
-![Danh sách sản phẩm: nút Bộ lọc, sắp xếp, lưới thẻ sản phẩm, 330 sản phẩm.](tuần 1 - dự án 1/hinh_anh_giao_dien/02_danh_sach_san_pham.png)
+![Danh sách sản phẩm: nút Bộ lọc, sắp xếp, lưới thẻ sản phẩm, 330 sản phẩm.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/02_danh_sach_san_pham.png)
 
 *Hình 2. Danh sách sản phẩm: nút Bộ lọc, sắp xếp, lưới thẻ sản phẩm, 330 sản phẩm.*
 
-![Bộ lọc dạng cửa sổ: chọn nhiều loại sản phẩm, nhiều thương hiệu và khoảng giá.](tuần 1 - dự án 1/hinh_anh_giao_dien/03_bo_loc_dang_cua_so.png)
+![Bộ lọc dạng cửa sổ: chọn nhiều loại sản phẩm, nhiều thương hiệu và khoảng giá.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/03_bo_loc_dang_cua_so.png)
 
 *Hình 3. Bộ lọc dạng cửa sổ: chọn nhiều loại sản phẩm, nhiều thương hiệu và khoảng giá.*
 
-![Kết quả sau khi lọc: các thẻ bộ lọc đang áp dụng, bấm × để bỏ từng thẻ.](tuần 1 - dự án 1/hinh_anh_giao_dien/04_ket_qua_loc_nhieu_gia_tri.png)
+![Kết quả sau khi lọc: các thẻ bộ lọc đang áp dụng, bấm × để bỏ từng thẻ.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/04_ket_qua_loc_nhieu_gia_tri.png)
 
 *Hình 4. Kết quả sau khi lọc: các thẻ bộ lọc đang áp dụng, bấm × để bỏ từng thẻ.*
 
-![Chi tiết sản phẩm: bộ ảnh, giá và giá gốc, bộ chọn màu và phiên bản, tồn kho.](tuần 1 - dự án 1/hinh_anh_giao_dien/05_chi_tiet_san_pham.png)
+![Chi tiết sản phẩm: bộ ảnh, giá và giá gốc, bộ chọn màu và phiên bản, tồn kho.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/05_chi_tiet_san_pham.png)
 
 *Hình 5. Chi tiết sản phẩm: bộ ảnh, giá và giá gốc, bộ chọn màu và phiên bản, tồn kho.*
 
-![Chi tiết sản phẩm: tab thông số kỹ thuật theo nhóm.](tuần 1 - dự án 1/hinh_anh_giao_dien/06_chi_tiet_thong_so.png)
+![Chi tiết sản phẩm: tab thông số kỹ thuật theo nhóm.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/06_chi_tiet_thong_so.png)
 
 *Hình 6. Chi tiết sản phẩm: tab thông số kỹ thuật theo nhóm.*
 
-![Chọn tổ hợp không tồn tại (Trắng với Brown Switch): tự chuyển sang biến thể có thật, tổ hợp không có bị mờ gạch ngang.](tuần 1 - dự án 1/hinh_anh_giao_dien/07_chon_bien_the_to_hop_khong_co.png)
+![Chọn tổ hợp không tồn tại (Trắng với Brown Switch): tự chuyển sang biến thể có thật, tổ hợp không có bị mờ gạch ngang.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/07_chon_bien_the_to_hop_khong_co.png)
 
 *Hình 7. Chọn tổ hợp không tồn tại (Trắng với Brown Switch): tự chuyển sang biến thể có thật, tổ hợp không có bị mờ gạch ngang.*
 
-![Tìm kiếm nhanh (Ctrl + K) có tô sáng từ khóa và liên kết xem tất cả kết quả.](tuần 1 - dự án 1/hinh_anh_giao_dien/08_tim_kiem_nhanh.png)
+![Tìm kiếm nhanh (Ctrl + K) có tô sáng từ khóa và liên kết xem tất cả kết quả.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/08_tim_kiem_nhanh.png)
 
 *Hình 8. Tìm kiếm nhanh (Ctrl + K) có tô sáng từ khóa và liên kết xem tất cả kết quả.*
 
-![Thêm vào giỏ hàng: thông báo nổi và số lượng trên biểu tượng giỏ.](tuần 1 - dự án 1/hinh_anh_giao_dien/14_them_vao_gio_thong_bao.png)
+![Thêm vào giỏ hàng: thông báo nổi và số lượng trên biểu tượng giỏ.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/14_them_vao_gio_thong_bao.png)
 
 *Hình 9. Thêm vào giỏ hàng: thông báo nổi và số lượng trên biểu tượng giỏ.*
 
-![Giỏ hàng: sửa số lượng, tóm tắt đơn, phí vận chuyển.](tuần 1 - dự án 1/hinh_anh_giao_dien/15_gio_hang.png)
+![Giỏ hàng: sửa số lượng, tóm tắt đơn, phí vận chuyển.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/15_gio_hang.png)
 
 *Hình 10. Giỏ hàng: sửa số lượng, tóm tắt đơn, phí vận chuyển.*
 
-![Thanh toán một trang: thông tin giao hàng, phương thức thanh toán, tóm tắt đơn.](tuần 1 - dự án 1/hinh_anh_giao_dien/16_thanh_toan.png)
+![Thanh toán một trang: thông tin giao hàng, phương thức thanh toán, tóm tắt đơn.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/16_thanh_toan.png)
 
 *Hình 11. Thanh toán một trang: thông tin giao hàng, phương thức thanh toán, tóm tắt đơn.*
 
-![Đăng nhập.](tuần 1 - dự án 1/hinh_anh_giao_dien/11_dang_nhap.png)
+![Đăng nhập.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/11_dang_nhap.png)
 
 *Hình 12. Đăng nhập.*
 
-![Quản trị: tổng quan doanh thu, đơn hàng, cảnh báo tồn kho.](tuần 1 - dự án 1/hinh_anh_giao_dien/18_admin_tong_quan.png)
+![Quản trị: tổng quan doanh thu, đơn hàng, cảnh báo tồn kho.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/18_admin_tong_quan.png)
 
 *Hình 13. Quản trị: tổng quan doanh thu, đơn hàng, cảnh báo tồn kho.*
 
-![Quản trị: danh sách đơn hàng theo trạng thái.](tuần 1 - dự án 1/hinh_anh_giao_dien/21_admin_don_hang.png)
+![Quản trị: danh sách đơn hàng theo trạng thái.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/21_admin_don_hang.png)
 
 *Hình 14. Quản trị: danh sách đơn hàng theo trạng thái.*
 
-![Điện thoại: trang chủ.](tuần 1 - dự án 1/hinh_anh_giao_dien/22_mobile_trang_chu.png)
+![Điện thoại: trang chủ.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/22_mobile_trang_chu.png)
 
 *Hình 15. Điện thoại: trang chủ.*
 
-![Điện thoại: cửa sổ bộ lọc.](tuần 1 - dự án 1/hinh_anh_giao_dien/23_mobile_bo_loc.png)
+![Điện thoại: cửa sổ bộ lọc.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/23_mobile_bo_loc.png)
 
 *Hình 16. Điện thoại: cửa sổ bộ lọc.*
 
-![Điện thoại: chi tiết sản phẩm.](tuần 1 - dự án 1/hinh_anh_giao_dien/24_mobile_chi_tiet.png)
+![Điện thoại: chi tiết sản phẩm.](../NOP_BAI_GIAI_DOAN_1/3_Thiet_ke_UIUX/anh_giao_dien/24_mobile_chi_tiet.png)
 
 *Hình 17. Điện thoại: chi tiết sản phẩm.*
 
 
 ---
 
-> Bản mẫu tương tác của hệ thống thiết kế: [`zentech_uiux_design_system.html`](zentech_uiux_design_system.html)
+> Bản mẫu tương tác của hệ thống thiết kế: [`index.html`](index.html) (xem trực tiếp: https://huyfls.github.io/zentech-du-an-1/)
