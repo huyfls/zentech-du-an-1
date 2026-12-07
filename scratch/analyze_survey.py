@@ -9,8 +9,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-D = ROOT / "docs" / "tuần 1 - dự án 1"
-CHARTS = D / "bieu_do_khao_sat"; CHARTS.mkdir(exist_ok=True)
+D = ROOT / "NOP_BAI_GIAI_DOAN_1" / "2_Google_Form_va_phan_tich"
+CHARTS = D / "bieu_do"; CHARTS.mkdir(exist_ok=True)
 (ROOT / "scratch" / "data").mkdir(exist_ok=True)
 rows = list(csv.DictReader(open(D / "zentech_survey_139.csv", encoding="utf-8-sig")))
 cb = json.load(open(D / "zentech_survey_codebook.json", encoding="utf-8"))["questions"]
