@@ -7,9 +7,9 @@ class Acl
 {
     /** vai trò -> [tên hiển thị, các khu vực /admin/<khu vực> được vào] */
     public const ROLES = [
-        'admin'           => ['Quản trị viên',      ['dashboard', 'products', 'orders', 'returns', 'coupons']],
+        'admin'           => ['Quản trị viên',      ['dashboard', 'products', 'variants', 'orders', 'returns', 'coupons', 'customers']],
         'staff'           => ['Nhân viên bán hàng', ['dashboard', 'orders', 'returns']],
-        'product_manager' => ['Quản lý sản phẩm',   ['dashboard', 'products', 'coupons']],
+        'product_manager' => ['Quản lý sản phẩm',   ['dashboard', 'products', 'variants', 'coupons']],
     ];
 
     public static function isBackOffice(?string $role): bool

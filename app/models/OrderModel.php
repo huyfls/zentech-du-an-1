@@ -143,7 +143,8 @@ class OrderModel extends BaseModel
                     throw new RuntimeException('Số dư ví ZenTech không đủ để thanh toán đơn này.');
                 }
             }
-            $paymentStatus = $paymentMethod === 'cod' ? 'unpaid' : 'paid';
+            // COD và chuyển khoản SeaBank: chưa thu tiền lúc đặt; chuyển khoản do admin xác nhận khi tiền về
+            $paymentStatus = in_array($paymentMethod, ['cod', 'bank_transfer'], true) ? 'unpaid' : 'paid';
 
             // ── BƯỚC 2: Tạo đơn hàng mới ──
             $orderCode = 'ZT' . date('Ymd') . strtoupper(substr(uniqid(), -4));
@@ -357,7 +358,7 @@ class OrderModel extends BaseModel
         }
 
         if (!empty($filters['search'])) {
-            $where[] = '(o.order_code LIKE :kw OR o.receiver_name LIKE :kw OR o.receiver_phone LIKE :kw)';
+            $where[] = '(o.order_code LIKE :kw OR o.receiver_name LIKE :kw OR o.receiver_phone LIKE :kw OR u.email LIKE :kw)';
             $params[':kw'] = '%' . $filters['search'] . '%';
         }
 
@@ -392,7 +393,7 @@ class OrderModel extends BaseModel
         'returned'         => 'Đã trả hàng',
         'cancelled'        => 'Đã hủy',
     ];
-    public const PAYMENT_LABELS = ['cod' => 'Thanh toán khi nhận hàng (COD)', 'online' => 'Thanh toán online', 'wallet' => 'Ví ZenTech', 'vnpay' => 'VNPay', 'momo' => 'MoMo', 'bank_transfer' => 'Chuyển khoản'];
+    public const PAYMENT_LABELS = ['cod' => 'Thanh toán khi nhận hàng (COD)', 'online' => 'Thanh toán online', 'wallet' => 'Ví ZenTech', 'vnpay' => 'VNPay', 'momo' => 'MoMo', 'bank_transfer' => 'Chuyển khoản SeaBank (QR)'];
     public const PAYMENT_STATUS_LABELS = ['unpaid' => 'Chưa thanh toán', 'paid' => 'Đã thanh toán', 'refunded' => 'Đã hoàn tiền'];
     public const RETURN_REASONS = ['Sản phẩm lỗi / không hoạt động', 'Giao sai sản phẩm / sai phân loại', 'Sản phẩm bị hư hỏng khi vận chuyển', 'Thiếu phụ kiện / quà tặng', 'Không đúng mô tả', 'Lý do khác'];
     public const RETURN_DAYS = 7;   // số ngày được trả hàng kể từ khi khách bấm "Đã nhận hàng"
@@ -400,15 +401,15 @@ class OrderModel extends BaseModel
     public const CUSTOMER_CANCELLABLE = ['pending', 'confirmed', 'processing']; // đã giao cho đơn vị vận chuyển thì không hủy được
 
     /**
-     * Bước admin được bấm (chỉ đi một chiều). Admin KHÔNG được bấm "đã giao":
-     * khách tự bấm "Đã nhận hàng"; giao thất bại ghi bằng deliveryFailed().
+     * Bước admin được bấm (chỉ đi một chiều). "Đã nhận hàng" do khách bấm, hoặc admin ghi nhận
+     * khi đơn vị vận chuyển báo giao thành công; giao thất bại ghi bằng deliveryFailed().
      */
     public const TRANSITIONS = [
         'pending'          => ['confirmed', 'cancelled'],
         'confirmed'        => ['processing', 'cancelled'],
         'processing'       => ['handed_over', 'cancelled'],
         'handed_over'      => ['shipping'],
-        'shipping'         => [],
+        'shipping'         => ['delivered'], // ĐVVC báo giao thành công
         'delivered'        => ['completed'], // chỉ khi đã hết hạn trả hàng
         'completed'        => [],
         'return_requested' => [],            // xử lý ở tab Hoàn hàng
@@ -443,6 +444,10 @@ class OrderModel extends BaseModel
         return $this->tx($id, function (array $o) use ($id, $status, $changedBy) {
             if (!in_array($status, self::TRANSITIONS[$o['status']] ?? [], true)) return false;
             if ($status === 'completed' && self::canReturn($o)) return false; // còn trong hạn trả hàng
+            if ($status === 'confirmed' && self::awaitingTransfer($o)) return false; // chưa nhận tiền chuyển khoản
+            if ($status === 'delivered') { // giao thành công: tính hạn trả hàng từ lúc này, COD coi như đã thu tiền
+                $this->pdo->prepare("UPDATE orders SET delivered_at = NOW(), payment_status = 'paid' WHERE id = ?")->execute([$id]);
+            }
             if ($status === 'cancelled') {
                 $this->restockOrder($id);
                 $this->refundIfPaid($o, 'Hoàn tiền đơn ' . $o['order_code'] . ' (shop hủy)');
@@ -452,6 +457,29 @@ class OrderModel extends BaseModel
             $this->pdo->prepare('UPDATE orders SET status = ?, fail_count = IF(? = "shipping", 0, fail_count), updated_at = NOW() WHERE id = ?')
                       ->execute([$status, $status, $id]);
             $this->log($id, $o['status'], $status, $changedBy, 'Admin cập nhật: ' . self::LABELS[$status]);
+            return true;
+        });
+    }
+
+    /** Chuỗi đại diện trạng thái đơn; trang đơn hàng so sánh chuỗi này để tự tải lại khi đơn đổi trạng thái. */
+    public static function stateKey(array $o): string
+    {
+        return $o['status'] . '|' . $o['payment_status'] . '|' . (int) $o['fail_count'];
+    }
+
+    /** Đơn chuyển khoản SeaBank chưa nhận được tiền. */
+    public static function awaitingTransfer(array $o): bool
+    {
+        return $o['payment_method'] === 'bank_transfer' && $o['payment_status'] === 'unpaid' && $o['status'] === 'pending';
+    }
+
+    /** Admin xác nhận đã nhận tiền chuyển khoản SeaBank. */
+    public function markTransferPaid(int $id, int $adminId): bool
+    {
+        return $this->tx($id, function (array $o) use ($id, $adminId) {
+            if (!self::awaitingTransfer($o)) return false;
+            $this->pdo->prepare("UPDATE orders SET payment_status = 'paid', updated_at = NOW() WHERE id = ?")->execute([$id]);
+            $this->log($id, $o['status'], $o['status'], $adminId, 'Đã nhận tiền chuyển khoản SeaBank');
             return true;
         });
     }

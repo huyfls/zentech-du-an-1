@@ -305,6 +305,41 @@ class AdminProductController extends BaseController
         $this->redirect('/admin/products');
     }
 
+    /** Tab Quản lý biến thể: mọi biến thể của mọi sản phẩm, sửa nhanh giá, tồn kho, trạng thái bán. */
+    public function variants(): void
+    {
+        $search = trim($this->getGet('q', ''));
+        $stock  = in_array($this->getGet('stock', ''), ['low', 'out'], true) ? $this->getGet('stock') : '';
+        $where = ['1=1']; $params = [];
+        if ($search !== '') {
+            $where[] = '(p.name LIKE :kw OR pv.sku LIKE :kw OR pv.color LIKE :kw OR pv.version_spec LIKE :kw)';
+            $params[':kw'] = '%' . $search . '%';
+        }
+        if ($stock === 'low') { $where[] = 'pv.stock_qty <= ' . ProductModel::LOW_STOCK; }
+        if ($stock === 'out') { $where[] = 'pv.stock_qty = 0'; }
+        $sql = 'SELECT pv.*, p.name AS product_name, p.slug AS product_slug FROM product_variants pv JOIN products p ON p.id = pv.product_id
+                WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . ($stock ? 'pv.stock_qty ASC, ' : '') . 'p.id DESC, pv.id';
+        $result = $this->productModel->paginate($sql, $params, max(1, (int) $this->getGet('page', 1)), 20);
+        $this->render('admin/products/variants', ['variants' => $result['items'], 'page' => $result['current_page'], 'pages' => $result['total_pages'],
+            'total' => $result['total'], 'search' => $search, 'stock' => $stock], 'admin');
+    }
+
+    /** POST - Lưu giá, giá khuyến mãi, tồn kho, trạng thái của một biến thể (cùng kiểm tra như form sản phẩm). */
+    public function updateVariant(int $id): void
+    {
+        $v = ['id' => $id, 'price' => $this->getPost('price', ''), 'sale_price' => $this->getPost('sale_price', ''), 'stock_qty' => $this->getPost('stock_qty', '')];
+        $back = (string) $this->getPost('back', '');
+        $back = str_starts_with($back, '/admin/variants') ? $back : '/admin/variants';
+        if ($errs = $this->variantErrors([$v])) {
+            $this->setFlash('error', str_replace('Biến thể 1', 'Biến thể', implode(' ', $errs)));
+        } else {
+            $st = $this->pdo->prepare('UPDATE product_variants SET price = ?, sale_price = ?, stock_qty = ?, is_active = ?, updated_at = NOW() WHERE id = ?');
+            $st->execute([(float) $v['price'], $v['sale_price'] === '' ? null : (float) $v['sale_price'], (int) $v['stock_qty'], $this->getPost('is_active') ? 1 : 0, $id]);
+            $this->setFlash($st->rowCount() ? 'success' : 'error', $st->rowCount() ? 'Đã lưu biến thể.' : 'Không có thay đổi hoặc biến thể không tồn tại.');
+        }
+        $this->redirect($back);
+    }
+
     /** Kiểm tra các dòng biến thể; trả về danh sách lỗi (rỗng nếu hợp lệ). */
     private function variantErrors(array $variants, string $thumbnail = ''): array
     {

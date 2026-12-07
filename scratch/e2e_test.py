@@ -93,8 +93,6 @@ check("Chuỗi trạng thái một chiều đến shipper đang giao",sql(f"sele
 s0=int(sql(f"select stock_qty from product_variants where id={vid}"))
 req(a,"POST",f"/admin/orders/update/{oid2}",{"csrf_token":tok,"status":"cancelled"})
 check("Đang giao thì admin không hủy được đơn",sql(f"select status from orders where id={oid2}")=="shipping" and int(sql(f"select stock_qty from product_variants where id={vid}"))==s0)
-req(a,"POST",f"/admin/orders/update/{oid2}",{"csrf_token":tok,"status":"delivered"})
-check("Admin không được bấm đã giao hàng",sql(f"select status from orders where id={oid2}")=="shipping")
 req(a,"POST",f"/admin/orders/failed/{oid2}",{"csrf_token":tok,"note":"khong nghe may"})
 check("Ghi nhận giao thất bại lần 1, đơn vẫn đang giao",sql(f"select concat(status,fail_count) from orders where id={oid2}")=="shipping1")
 ctok=token(c,f"/orders/{oid2}")
@@ -176,8 +174,8 @@ Hs={"X-CSRF-Token":token(sp,"/san-pham/"+slug),"X-Requested-With":"XMLHttpReques
 codes=[req(sp,"POST","/cart/add",{"variant_id":vid,"quantity":1},Hs)[0] for _ in range(21)]
 check("Chống spam: lần thêm giỏ thứ 21 trong 1 phút bị chặn (429)",codes[:20].count(200)==20 and codes[20]==429,codes[-3:])
 # phân quyền: mỗi tài khoản quản trị chỉ vào được khu vực của vai trò mình
-AREAS={"/admin":"dashboard","/admin/products":"products","/admin/orders":"orders","/admin/returns":"returns","/admin/coupons":"coupons"}
-for em,allowed,label in [("donhang@zentech.vn",{"dashboard","orders","returns"},"Nhân viên bán hàng"),("sanpham@zentech.vn",{"dashboard","products","coupons"},"Quản lý sản phẩm")]:
+AREAS={"/admin":"dashboard","/admin/products":"products","/admin/variants":"variants","/admin/orders":"orders","/admin/returns":"returns","/admin/coupons":"coupons","/admin/customers":"customers"}
+for em,allowed,label in [("donhang@zentech.vn",{"dashboard","orders","returns"},"Nhân viên bán hàng"),("sanpham@zentech.vn",{"dashboard","products","variants","coupons"},"Quản lý sản phẩm")]:
     sc,_=client(); t=token(sc); s,_,_=req(sc,"POST","/auth/login",{"csrf_token":t,"email":em,"password":"Zentech@123"})
     got={area for path,area in AREAS.items() if req(sc,"GET",path)[0]==200}
     denied={area for path,area in AREAS.items() if req(sc,"GET",path)[0]==403}
@@ -186,6 +184,45 @@ for em,allowed,label in [("donhang@zentech.vn",{"dashboard","orders","returns"},
 sc,_=client(); t=token(sc); req(sc,"POST","/auth/login",{"csrf_token":t,"email":"sanpham@zentech.vn","password":"Zentech@123"})
 t=token(sc,"/admin/products"); s,_,_=req(sc,"POST",f"/admin/orders/update/{oid2}",{"csrf_token":t,"status":"completed"})
 check("Quản lý sản phẩm không gửi được thao tác đơn hàng (403)",s==403,s)
+# chuyển khoản SeaBank: chờ tiền -> admin xác nhận đã nhận tiền -> xác nhận đơn; admin ghi nhận giao thành công
+uidc=sql(f"select id from users where email='{email}'")
+sql(f"delete ci from cart_items ci join carts ct on ct.id=ci.cart_id where ct.user_id={uidc}")
+H={"X-CSRF-Token":token(c,"/san-pham/"+slug),"X-Requested-With":"XMLHttpRequest"}
+req(c,"POST","/cart/add",{"variant_id":vid,"quantity":1},H); ctok=token(c,"/checkout")
+req(c,"POST","/order/place",{"csrf_token":ctok,"receiver_name":"E2E","receiver_phone":"0912345678","shipping_address":"1 Test St","payment_method":"bank_transfer"})
+oid4=sql(f"select max(id) from orders where user_id={uidc}"); code4=sql(f"select order_code from orders where id={oid4}")
+st4=lambda: sql(f"select concat(payment_method,'/',payment_status,'/',status) from orders where id={oid4}")
+check("Chuyển khoản SeaBank: đơn chờ thanh toán",st4()=="bank_transfer/unpaid/pending",st4())
+s,b,_=req(c,"GET",f"/orders/{oid4}"); check("Trang đơn hiện mã QR SeaBank, nội dung chuyển khoản là mã đơn",s==200 and "img.vietqr.io/image/970440-" in b and f"addInfo={code4}" in b,s)
+s,b,_=req(c,"GET",f"/orders/state/{oid4}"); check("API trạng thái đơn trả JSON cho trang tự cập nhật",'"state": "pending|unpaid|0"' in b,b[:80])
+an,_=client(); s,_,_=req(an,"GET",f"/orders/state/{oid4}"); check("Khách chưa đăng nhập không xem được trạng thái đơn",s in(302,401,403),s)
+tok=token(a,f"/admin/orders/detail/{oid4}")
+req(a,"POST",f"/admin/orders/update/{oid4}",{"csrf_token":tok,"status":"confirmed"})
+check("Chưa nhận tiền chuyển khoản thì chưa xác nhận được đơn",st4()=="bank_transfer/unpaid/pending",st4())
+req(a,"POST",f"/admin/orders/paid/{oid4}",{"csrf_token":tok})
+check("Admin xác nhận đã nhận tiền chuyển khoản",st4()=="bank_transfer/paid/pending",st4())
+for st in ["confirmed","processing","handed_over","shipping","delivered"]: req(a,"POST",f"/admin/orders/update/{oid4}",{"csrf_token":tok,"status":st})
+check("Admin ghi nhận giao thành công theo báo của ĐVVC, bắt đầu tính hạn trả hàng",sql(f"select concat(status,'/',delivered_at is not null) from orders where id={oid4}")=="delivered/1")
+s,b,_=req(c,"GET",f"/orders/state/{oid4}"); check("API trạng thái báo đơn đã đổi",'"state": "delivered|paid|0"' in b,b[:80])
+s,b,_=req(a,"GET","/admin/orders/pulse"); check("API báo đơn mới trả mã đơn mới nhất",f'"last_id": {sql("select max(id) from orders")}' in b,b[:80])
+# tab Quản lý biến thể: sửa nhanh có kiểm tra như form sản phẩm
+sku=sql(f"select sku from product_variants where id={vid}"); old=sql(f"select concat_ws(',',price,ifnull(sale_price,''),stock_qty,is_active) from product_variants where id={vid}")
+s,b,_=req(a,"GET","/admin/variants?q="+urllib.parse.quote(sku)); check("Tab biến thể tìm được theo SKU",s==200 and sku in b and not re.search(r"(Warning|Fatal error|Notice|Deprecated)</b>",b),s)
+tok=token(a,"/admin/variants")
+req(a,"POST",f"/admin/variants/update/{vid}",{"csrf_token":tok,"price":"100000","sale_price":"200000","stock_qty":"5","is_active":"1"})
+check("Tab biến thể: giá khuyến mãi lớn hơn giá gốc bị từ chối",sql(f"select concat_ws(',',price,ifnull(sale_price,''),stock_qty,is_active) from product_variants where id={vid}")==old)
+req(a,"POST",f"/admin/variants/update/{vid}",{"csrf_token":tok,"price":"100000","sale_price":"","stock_qty":"7","is_active":"1"})
+check("Tab biến thể: lưu giá và tồn kho mới",sql(f"select concat(round(price),'/',ifnull(sale_price,'-'),'/',stock_qty) from product_variants where id={vid}")=="100000/-/7")
+op,osp,ost,oac=old.split(",")
+sql(f"update product_variants set price={op},sale_price={osp or 'NULL'},stock_qty={ost},is_active={oac} where id={vid}")
+# quản lý khách hàng: tìm, khóa (khách bị đăng xuất), mở khóa; không khóa được tài khoản quản trị
+s,b,_=req(a,"GET","/admin/customers?q="+urllib.parse.quote(email)); check("Trang khách hàng tìm được theo email",s==200 and email in b,s)
+tok=token(a,"/admin/customers")
+req(a,"POST",f"/admin/customers/toggle/{uidc}",{"csrf_token":tok})
+s,_,_=req(c,"GET","/tai-khoan"); check("Khóa tài khoản khách: khách bị đăng xuất",sql(f"select is_active from users where id={uidc}")=="0" and s==302,s)
+req(a,"POST",f"/admin/customers/toggle/{uidc}",{"csrf_token":tok}); check("Mở khóa tài khoản khách",sql(f"select is_active from users where id={uidc}")=="1")
+sid=sql("select id from users where email='donhang@zentech.vn'")
+req(a,"POST",f"/admin/customers/toggle/{sid}",{"csrf_token":tok}); check("Không khóa được tài khoản nhân viên từ trang khách hàng",sql(f"select is_active from users where id={sid}")=="1")
 # non-admin can't access admin
 s,_,h=req(c,"GET","/admin"); check("Khách hàng không vào được khu quản trị",s in(302,403),s)
 # cleanup
