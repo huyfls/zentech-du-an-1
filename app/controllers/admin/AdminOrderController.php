@@ -86,7 +86,7 @@ class AdminOrderController extends BaseController
             } elseif (!isset($label[$status])) {
                 $this->setFlash('error', 'Trạng thái bạn chọn không tồn tại.');
             } elseif ($status === 'confirmed' && OrderModel::awaitingTransfer($cur)) {
-                $this->setFlash('error', 'Đơn chuyển khoản SeaBank chưa nhận được tiền. Bấm "Đã nhận tiền" trước khi xác nhận đơn.');
+                $this->setFlash('error', 'Đơn chuyển khoản chưa nhận được tiền. Chờ SePay báo tiền về, hoặc kiểm tra tài khoản rồi bấm "Đã nhận tiền" trước khi xác nhận đơn.');
             } elseif ($status === 'completed' && $cur['status'] === 'delivered') {
                 $this->setFlash('error', 'Khách vẫn còn trong hạn ' . OrderModel::RETURN_DAYS . ' ngày trả hàng, chưa thể đánh dấu hoàn thành.');
             } else {
@@ -113,7 +113,7 @@ class AdminOrderController extends BaseController
         $this->renderJson(['last_id' => (int) $r['last_id'], 'pending' => (int) $r['pending']]);
     }
 
-    /** POST - Xác nhận đã nhận tiền chuyển khoản SeaBank. */
+    /** POST - Xác nhận tay đã nhận tiền chuyển khoản. */
     public function markPaid(int $id): void
     {
         $ok = $this->orderModel->markTransferPaid($id, (int) $_SESSION['user_id']);

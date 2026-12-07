@@ -27,9 +27,9 @@ $statuses = OrderModel::LABELS;
 <?php if ($order['status'] === 'delivered' && OrderModel::canReturn($order)) $next = []; ?>
             <div class="text-xs text-zinc-400">Trạng thái hiện tại: <strong class="text-white"><?= e($statuses[$order['status']] ?? $order['status']) ?></strong></div>
 <?php if (OrderModel::awaitingTransfer($order)): ?>
-            <form action="/admin/orders/paid/<?= $order['id'] ?>" method="POST" onsubmit="return confirm('Xác nhận đã nhận <?= number_format($order['total_amount'], 0, ',', '.') ?>₫ chuyển khoản SeaBank với nội dung <?= e($order['order_code']) ?>?')">
+            <form action="/admin/orders/paid/<?= $order['id'] ?>" method="POST" onsubmit="return confirm('Xác nhận đã nhận <?= number_format($order['total_amount'], 0, ',', '.') ?>₫ chuyển khoản với nội dung <?= e($order['order_code']) ?>?')">
                 <?= Csrf::field() ?>
-                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20">Đã nhận tiền chuyển khoản SeaBank</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20">Đã nhận tiền chuyển khoản</button>
             </form>
 <?php endif; ?>
 <?php if ($next): ?>

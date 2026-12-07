@@ -143,7 +143,7 @@ class OrderModel extends BaseModel
                     throw new RuntimeException('Số dư ví ZenTech không đủ để thanh toán đơn này.');
                 }
             }
-            // COD và chuyển khoản SeaBank: chưa thu tiền lúc đặt; chuyển khoản do admin xác nhận khi tiền về
+            // COD và chuyển khoản SePay: chưa thu tiền lúc đặt; chuyển khoản được ghi nhận khi SePay báo tiền về
             $paymentStatus = in_array($paymentMethod, ['cod', 'bank_transfer'], true) ? 'unpaid' : 'paid';
 
             // ── BƯỚC 2: Tạo đơn hàng mới ──
@@ -393,7 +393,7 @@ class OrderModel extends BaseModel
         'returned'         => 'Đã trả hàng',
         'cancelled'        => 'Đã hủy',
     ];
-    public const PAYMENT_LABELS = ['cod' => 'Thanh toán khi nhận hàng (COD)', 'online' => 'Thanh toán online', 'wallet' => 'Ví ZenTech', 'vnpay' => 'VNPay', 'momo' => 'MoMo', 'bank_transfer' => 'Chuyển khoản SeaBank (QR)'];
+    public const PAYMENT_LABELS = ['cod' => 'Thanh toán khi nhận hàng (COD)', 'online' => 'Thanh toán online', 'wallet' => 'Ví ZenTech', 'vnpay' => 'VNPay', 'momo' => 'MoMo', 'bank_transfer' => 'Chuyển khoản QR (SePay)'];
     public const PAYMENT_STATUS_LABELS = ['unpaid' => 'Chưa thanh toán', 'paid' => 'Đã thanh toán', 'refunded' => 'Đã hoàn tiền'];
     public const RETURN_REASONS = ['Sản phẩm lỗi / không hoạt động', 'Giao sai sản phẩm / sai phân loại', 'Sản phẩm bị hư hỏng khi vận chuyển', 'Thiếu phụ kiện / quà tặng', 'Không đúng mô tả', 'Lý do khác'];
     public const RETURN_DAYS = 7;   // số ngày được trả hàng kể từ khi khách bấm "Đã nhận hàng"
@@ -467,19 +467,44 @@ class OrderModel extends BaseModel
         return $o['status'] . '|' . $o['payment_status'] . '|' . (int) $o['fail_count'];
     }
 
-    /** Đơn chuyển khoản SeaBank chưa nhận được tiền. */
+    /** Đơn chuyển khoản SePay chưa nhận được tiền. */
     public static function awaitingTransfer(array $o): bool
     {
         return $o['payment_method'] === 'bank_transfer' && $o['payment_status'] === 'unpaid' && $o['status'] === 'pending';
     }
 
-    /** Admin xác nhận đã nhận tiền chuyển khoản SeaBank. */
+    /** Admin xác nhận tay đã nhận tiền chuyển khoản (dự phòng khi webhook SePay không tới). */
     public function markTransferPaid(int $id, int $adminId): bool
     {
         return $this->tx($id, function (array $o) use ($id, $adminId) {
             if (!self::awaitingTransfer($o)) return false;
             $this->pdo->prepare("UPDATE orders SET payment_status = 'paid', updated_at = NOW() WHERE id = ?")->execute([$id]);
-            $this->log($id, $o['status'], $o['status'], $adminId, 'Đã nhận tiền chuyển khoản SeaBank');
+            $this->log($id, $o['status'], $o['status'], $adminId, 'Admin xác nhận đã nhận tiền chuyển khoản');
+            return true;
+        });
+    }
+
+    /**
+     * SePay báo có tiền vào cho đơn $code. Đủ tiền thì đơn chuyển sang đã thanh toán; thiếu tiền hoặc đơn không còn
+     * chờ tiền (đã hủy, đã trả) thì chỉ ghi lịch sử để nhân viên xử lý. Trả false khi lỗi CSDL.
+     * shortcut: chống trùng bằng mã giao dịch trong lịch sử đơn; cần đối soát mọi giao dịch thì tách bảng riêng.
+     */
+    public function receiveTransfer(string $code, int $amount, string $txId): bool
+    {
+        $o = $this->rawQueryOne('SELECT id FROM orders WHERE order_code = ?', [$code]);
+        if (!$o) return true; // không có đơn này, gửi lại cũng vô ích
+        $id = (int) $o['id'];
+        return $this->tx($id, function (array $o) use ($id, $amount, $txId) {
+            $tag = "SePay #$txId:";
+            if ($this->rawQueryOne('SELECT id FROM order_status_logs WHERE order_id = ? AND LEFT(note, CHAR_LENGTH(?)) = ?', [$id, $tag, $tag])) return true; // SePay gửi lại
+            $money = number_format($amount, 0, ',', '.') . '₫';
+            if (!self::awaitingTransfer($o)) $note = "$tag nhận $money nhưng đơn không chờ chuyển khoản, cần kiểm tra hoàn tiền";
+            elseif ($amount < (int) $o['total_amount']) $note = "$tag nhận $money, thiếu " . number_format((int) $o['total_amount'] - $amount, 0, ',', '.') . '₫';
+            else {
+                $note = "$tag đã nhận $money, đơn được ghi nhận thanh toán tự động";
+                $this->pdo->prepare("UPDATE orders SET payment_status = 'paid', updated_at = NOW() WHERE id = ?")->execute([$id]);
+            }
+            $this->log($id, $o['status'], $o['status'], null, $note);
             return true;
         });
     }
