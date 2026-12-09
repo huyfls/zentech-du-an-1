@@ -18,13 +18,10 @@ class OrderController extends BaseController
 
     /**
      * GET - Hiển thị form thanh toán (checkout)
-     * Yêu cầu đăng nhập
+     * Không bắt đăng nhập: khách vãng lai đặt COD bằng số điện thoại và địa chỉ, nhân viên gọi xác nhận
      */
     public function checkout(): void
     {
-        // Yêu cầu đăng nhập
-        $this->requireLogin();
-
         // Giỏ hàng phải có sản phẩm
         if (empty($_SESSION['cart'])) {
             $this->redirect('/cart');
@@ -48,13 +45,17 @@ class OrderController extends BaseController
         // Phí ship mặc định (có thể tính động theo địa chỉ)
         $shippingFee = OrderModel::shippingFee($subtotal);
 
-        $st = $this->pdo->prepare('SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
-        $st->execute([(int) $_SESSION['user_id']]);
-        $addresses = $st->fetchAll();
+        $addresses = [];
+        $me = null; // null = khách không đăng nhập
+        if ($this->isLoggedIn()) {
+            $st = $this->pdo->prepare('SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
+            $st->execute([(int) $_SESSION['user_id']]);
+            $addresses = $st->fetchAll();
 
-        $st = $this->pdo->prepare('SELECT phone, wallet_balance FROM users WHERE id = ?');
-        $st->execute([(int) $_SESSION['user_id']]);
-        $me = $st->fetch();
+            $st = $this->pdo->prepare('SELECT phone, wallet_balance FROM users WHERE id = ?');
+            $st->execute([(int) $_SESSION['user_id']]);
+            $me = $st->fetch();
+        }
 
         $this->render('orders/checkout', compact('cartItems', 'subtotal', 'shippingFee', 'addresses', 'me'));
     }
@@ -67,8 +68,6 @@ class OrderController extends BaseController
      */
     public function place(): void
     {
-        $this->requireLogin();
-
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/checkout');
             return;
@@ -120,7 +119,7 @@ class OrderController extends BaseController
         ];
 
         $result = $this->orderModel->placeOrder(
-            (int) $_SESSION['user_id'],
+            $this->isLoggedIn() ? (int) $_SESSION['user_id'] : null,
             $addressInfo,
             $_SESSION['cart'],
             $paymentMethod,
@@ -130,6 +129,7 @@ class OrderController extends BaseController
         if ($result['success']) {
             // Xóa giỏ hàng sau khi đặt thành công
             $_SESSION['cart'] = [];
+            if (!$this->isLoggedIn()) $_SESSION['guest_orders'][$result['order_id']] = true;
 
             $this->setFlash('success', 'Đặt hàng thành công! Mã đơn: ' . $result['order_code']);
             $this->redirect('/orders/' . $result['order_id']);
@@ -171,7 +171,7 @@ class OrderController extends BaseController
      */
     public function detail(int $id): void
     {
-        $this->requireLogin();
+        if (!isset($_SESSION['guest_orders'][$id])) $this->requireLogin();
 
         $order = $this->orderModel->getById($id);
 
@@ -181,7 +181,7 @@ class OrderController extends BaseController
         }
 
         // Bảo mật: chỉ được xem đơn hàng của chính mình (trừ admin)
-        if ((int) $order['user_id'] !== (int) $_SESSION['user_id'] && ($_SESSION['user_role'] ?? '') !== 'admin') {
+        if (!$this->ownsOrder($order) && ($_SESSION['user_role'] ?? '') !== 'admin') {
             $this->redirect('/403');
             return;
         }
@@ -193,12 +193,53 @@ class OrderController extends BaseController
         $this->render('orders/detail', compact('order', 'return'));
     }
 
+    /** Đơn của tài khoản đang đăng nhập, hoặc đơn không tài khoản mà phiên này vừa đặt / đã tra cứu đúng mã và số điện thoại. */
+    private function ownsOrder(array $o): bool
+    {
+        return $o['user_id'] === null
+            ? isset($_SESSION['guest_orders'][(int) $o['id']])
+            : $this->isLoggedIn() && (int) $o['user_id'] === (int) $_SESSION['user_id'];
+    }
+
+    /** GET - Form tra cứu đơn đặt không đăng nhập. */
+    public function trackPage(): void
+    {
+        $this->render('orders/track');
+    }
+
+    /** POST - Tra cứu bằng mã đơn + số điện thoại; đúng cả hai thì phiên này xem được đơn. */
+    public function track(): void
+    {
+        $code  = strtoupper(trim((string) $this->getPost('order_code', '')));
+        $phone = trim((string) $this->getPost('receiver_phone', ''));
+        // Chống dò mã đơn: 10 lần sai / 15 phút cho mỗi số điện thoại. shortcut: lưu file tạm, đủ cho 1 máy chủ (như AuthController).
+        $file  = sys_get_temp_dir() . '/zentech_track_' . sha1($phone);
+        $fails = is_file($file) && filemtime($file) > time() - 900 ? (int) file_get_contents($file) : 0;
+        $o = null;
+        if ($fails < 10) {
+            $st = $this->pdo->prepare('SELECT id FROM orders WHERE order_code = ? AND receiver_phone = ? AND user_id IS NULL');
+            $st->execute([$code, $phone]);
+            $o = $st->fetch();
+        }
+        if (!$o) {
+            if ($fails < 10) file_put_contents($file, (string) ($fails + 1), LOCK_EX);
+            $this->setFlash('error', $fails >= 10 ? 'Bạn đã tra cứu sai quá nhiều lần. Vui lòng thử lại sau 15 phút.'
+                : 'Không tìm thấy đơn khớp mã đơn và số điện thoại. Nếu đặt bằng tài khoản, hãy đăng nhập để xem đơn.');
+            $this->setFlash('old', ['order_code' => $code, 'receiver_phone' => $phone]);
+            $this->redirect('/tra-cuu-don');
+            return;
+        }
+        @unlink($file);
+        $_SESSION['guest_orders'][(int) $o['id']] = true;
+        $this->redirect('/orders/' . $o['id']);
+    }
+
     /** GET (JSON) - trạng thái hiện tại của đơn của chính khách, cho trang chi tiết tự cập nhật. */
     public function state(int $id): void
     {
-        $this->requireLogin();
+        if (!isset($_SESSION['guest_orders'][$id])) $this->requireLogin();
         $o = $this->orderModel->getById($id);
-        if (!$o || (int) $o['user_id'] !== (int) $_SESSION['user_id']) {
+        if (!$o || !$this->ownsOrder($o)) {
             $this->renderJson(['state' => null], 404);
             return;
         }
@@ -210,7 +251,7 @@ class OrderController extends BaseController
      */
     public function cancel(int $id): void
     {
-        $this->requireLogin();
+        if (!isset($_SESSION['guest_orders'][$id])) $this->requireLogin();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/orders/' . $id);
@@ -226,7 +267,7 @@ class OrderController extends BaseController
         }
 
         // Chỉ được hủy đơn của chính mình
-        if ((int) $order['user_id'] !== (int) $_SESSION['user_id']) {
+        if (!$this->ownsOrder($order)) {
             $this->redirect('/403');
             return;
         }
@@ -239,7 +280,7 @@ class OrderController extends BaseController
         }
 
         // Hủy trong transaction: khóa đơn, hoàn tồn kho, ghi log
-        $success = $this->orderModel->cancel($id, (int) $_SESSION['user_id']);
+        $success = $this->orderModel->cancel($id, $order['user_id'] === null ? null : (int) $order['user_id']);
 
         if ($success) {
             $this->setFlash('success', 'Đơn hàng đã được hủy thành công.');
@@ -264,10 +305,16 @@ class OrderController extends BaseController
     /** POST - Khách gửi yêu cầu trả hàng: lý do (chọn sẵn) + mô tả + ảnh minh chứng + cách hoàn tiền. */
     public function requestReturn(int $id): void
     {
-        $this->requireLogin();
+        if (!isset($_SESSION['guest_orders'][$id])) $this->requireLogin();
+        $order = $this->orderModel->getById($id);
+        if (!$order || !$this->ownsOrder($order)) {
+            $this->redirect('/403');
+            return;
+        }
+        $guest = $order['user_id'] === null;
         $reason = (string) $this->getPost('reason', '');
         $desc   = (string) $this->getPost('description', '');
-        $method = (string) $this->getPost('refund_method', 'wallet');
+        $method = $guest ? 'bank' : (string) $this->getPost('refund_method', 'wallet');
         $bank   = (string) $this->getPost('bank_info', '');
 
         $err = null;
@@ -294,7 +341,7 @@ class OrderController extends BaseController
             }
         }
 
-        if (!$err && !$this->orderModel->requestReturn($id, (int) $_SESSION['user_id'], [
+        if (!$err && !$this->orderModel->requestReturn($id, $guest ? null : (int) $order['user_id'], [
             'reason' => $reason, 'description' => $desc, 'evidence_url' => $evidence,
             'refund_method' => $method, 'bank_info' => $method === 'bank' ? $bank : null,
         ])) {

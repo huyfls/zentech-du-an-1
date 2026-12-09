@@ -24,7 +24,7 @@ $statuses = OrderModel::LABELS;
         <!-- Thao tác theo bước (một chiều) -->
         <div class="flex flex-col items-end gap-2">
 <?php $next = OrderModel::TRANSITIONS[$order['status']] ?? []; ?>
-<?php if ($order['status'] === 'delivered' && OrderModel::canReturn($order)) $next = []; ?>
+<?php if ($needCall || ($order['status'] === 'delivered' && OrderModel::canReturn($order))) $next = []; // chờ gọi: thao tác ở khung "Gọi xác nhận" ?>
             <div class="text-xs text-zinc-400">Trạng thái hiện tại: <strong class="text-white"><?= e($statuses[$order['status']] ?? $order['status']) ?></strong></div>
 <?php if (OrderModel::awaitingTransfer($order)): ?>
             <form action="/admin/orders/paid/<?= $order['id'] ?>" method="POST" onsubmit="return confirm('Xác nhận đã nhận <?= number_format($order['total_amount'], 0, ',', '.') ?>₫ chuyển khoản với nội dung <?= e($order['order_code']) ?>?')">
@@ -58,11 +58,41 @@ $statuses = OrderModel::LABELS;
                 <?= OrderModel::canReturn($order) ? 'Còn trong hạn ' . OrderModel::RETURN_DAYS . ' ngày trả hàng, chưa thể hoàn thành.' : 'Đã hết hạn trả hàng.' ?></p>
 <?php elseif ($order['status'] === 'return_requested'): ?>
             <a href="/admin/returns" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">Xử lý ở tab Hoàn hàng &rarr;</a>
-<?php elseif (!$next): ?>
+<?php elseif (!$next && !$needCall): ?>
             <span class="text-xs text-zinc-500">Đơn đã kết thúc, không thể đổi trạng thái.</span>
 <?php endif; ?>
         </div>
     </div>
+
+<?php if ($needCall): ?>
+    <!-- Gọi xác nhận đơn đặt không đăng nhập -->
+    <div class="bg-zinc-900/60 border border-accent-500/30 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-sm font-bold text-white">Gọi xác nhận đơn</h2>
+                <p class="text-xs text-zinc-400 mt-1">Khách đặt không đăng nhập. Kho chưa bị trừ, chỉ trừ khi bấm "Đã gọi, khách xác nhận". Đã gọi không được <?= (int) $order['call_count'] ?>/<?= OrderModel::MAX_CALLS ?> lần.</p>
+            </div>
+            <a href="tel:<?= e($order['receiver_phone']) ?>" class="font-mono text-lg font-bold text-accent-400 hover:underline"><?= e($order['receiver_phone']) ?></a>
+        </div>
+        <p class="text-xs text-zinc-300">Số này có <?= (int) $history['total'] ?> đơn khác: <?= (int) $history['received'] ?> đã nhận hàng, <?= (int) $history['cancelled'] ?> đã hủy.</p>
+        <?php if ($short): ?><p role="alert" class="text-xs text-red-400 font-semibold">Không đủ hàng: <?= e(implode(', ', $short)) ?>. Báo khách khi gọi.</p><?php endif; ?>
+        <div class="flex flex-wrap gap-2">
+            <form action="/admin/orders/update/<?= $order['id'] ?>" method="POST">
+                <?= Csrf::field() ?><input type="hidden" name="status" value="confirmed">
+                <button type="submit" <?= $short ? 'disabled' : '' ?> class="px-4 py-2 rounded-xl text-xs font-bold bg-accent-500 hover:bg-accent-400 text-white disabled:opacity-50">Đã gọi, khách xác nhận</button>
+            </form>
+            <form action="/admin/orders/no-answer/<?= $order['id'] ?>" method="POST" class="flex gap-2" onsubmit="return confirm('Ghi nhận gọi lần <?= (int) $order['call_count'] + 1 ?>/<?= OrderModel::MAX_CALLS ?> không được?<?= (int) $order['call_count'] + 1 >= OrderModel::MAX_CALLS ? ' Đơn sẽ bị hủy.' : '' ?>')">
+                <?= Csrf::field() ?>
+                <input name="note" maxlength="200" aria-label="Ghi chú cuộc gọi" placeholder="Ghi chú (thuê bao, hẹn gọi lại...)" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white w-56">
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20">Không liên lạc được</button>
+            </form>
+            <form action="/admin/orders/update/<?= $order['id'] ?>" method="POST" onsubmit="return confirm('Hủy đơn này?')">
+                <?= Csrf::field() ?><input type="hidden" name="status" value="cancelled">
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20">Khách không mua, hủy đơn</button>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>
 
     <!-- Info Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
