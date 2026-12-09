@@ -42,7 +42,7 @@ Website không cần internet: Tailwind, phông chữ và ảnh sản phẩm đ�
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Quản trị viên (toàn quyền) | `thanhhuyfls@gmail.com` | `huy103` |
+| Quản trị viên (toàn quyền) | `quantri@zentech.vn` | `Zentech@123` |
 | Nhân viên bán hàng – Lê Minh Cường (tổng quan, đơn hàng, hoàn hàng) | `donhang@zentech.vn` | `Zentech@123` |
 | Quản lý sản phẩm – Phạm Thu Hà (tổng quan, sản phẩm, mã giảm giá) | `sanpham@zentech.vn` | `Zentech@123` |
 | Khách hàng | `nguyenvanan@gmail.com` | `Password@123` |

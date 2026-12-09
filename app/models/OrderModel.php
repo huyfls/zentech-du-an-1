@@ -46,7 +46,8 @@ class OrderModel extends BaseModel
     /**
      * Quy trình đặt hàng an toàn (Database Transaction với FOR UPDATE lock)
      *
-     * @param int|null $userId  null = khách không đăng nhập: chỉ COD, chưa trừ kho cho tới khi nhân viên gọi xác nhận
+     * @param int|null $userId  null = khách không đăng nhập (chỉ COD)
+     * Đơn COD chưa trừ kho cho tới khi nhân viên xác nhận (chống đơn ảo giữ hàng); đơn trả trước (online, ví, SePay) trừ kho ngay.
      * @param array $addressInfo ['receiver_name', 'receiver_phone', 'shipping_address', 'note']
      * @param array $cartItems   [$variantId => ['variant_id', 'product_name', 'variant_info', 'price', 'quantity']]
      * @param string $paymentMethod 'cod' | 'online' (cổng thanh toán giả lập) | 'wallet' (ví ZenTech)
@@ -146,6 +147,7 @@ class OrderModel extends BaseModel
                     throw new RuntimeException('Số dư ví ZenTech không đủ để thanh toán đơn này.');
                 }
             }
+            $holdNow = $paymentMethod !== 'cod';
             // COD và chuyển khoản SePay: chưa thu tiền lúc đặt; chuyển khoản được ghi nhận khi SePay báo tiền về
             $paymentStatus = in_array($paymentMethod, ['cod', 'bank_transfer'], true) ? 'unpaid' : 'paid';
 
@@ -180,7 +182,7 @@ class OrderModel extends BaseModel
                 ':discount'         => $discount,
                 ':total_amount'     => $totalAmount,
                 ':note'             => $addressInfo['note'] ?? '',
-                ':stock_held'       => $userId === null ? 0 : 1,
+                ':stock_held'       => $holdNow ? 1 : 0,
             ]);
 
             $orderId = (int) $this->pdo->lastInsertId();
@@ -204,7 +206,7 @@ class OrderModel extends BaseModel
             ";
             $itemStmt = $this->pdo->prepare($itemSql);
 
-            // ── BƯỚC 4: Trừ tồn kho từng biến thể (đơn không đăng nhập trừ lúc xác nhận, xem holdStock) ──
+            // ── BƯỚC 4: Trừ tồn kho từng biến thể (đơn COD trừ lúc nhân viên xác nhận, xem holdStock) ──
             $stockSql = "
                 UPDATE product_variants 
                 SET stock_qty = stock_qty - :qty_minus 
@@ -228,7 +230,7 @@ class OrderModel extends BaseModel
                     ':total_price'  => $lineTotal,
                 ]);
 
-                if ($userId === null) continue;
+                if (!$holdNow) continue;
                 // Trừ kho
                 $stockStmt->execute([
                     ':qty_minus' => $qty,

@@ -336,7 +336,7 @@ table(s, 0.6, 1.9, 12.15, [3.0, 4.1, 5.05], [
     ["Khách hàng", "nguyenvanan@gmail.com", "Chọn iPhone, đặt hàng, bấm Đã nhận hàng, xem form trả hàng"],
     ["Nhân viên bán hàng", "donhang@zentech.vn", "Xác nhận, đóng gói, giao vận chuyển, ghi giao thất bại"],
     ["Quản lý sản phẩm", "sanpham@zentech.vn", "Thử vào trang đơn hàng và bị chặn; tạo mã giảm giá theo danh mục"],
-    ["Quản trị viên", "thanhhuyfls@gmail.com", "Xem tổng quan, lọc doanh thu theo thời gian"]], row_h=0.9, size=14)
+    ["Quản trị viên", "quantri@zentech.vn", "Xem tổng quan, lọc doanh thu theo thời gian"]], row_h=0.9, size=14)
 
 s = new_slide("Đơn hàng chỉ đi một chiều", "Phần 5  ·  Demo")
 flow_steps(s, 1.95, ["Chờ xác nhận", "Đã xác nhận", "Đang đóng gói", "Giao vận chuyển", "Shipper giao", "Khách đã nhận", "Hoàn thành"], size=11, h=1.1)

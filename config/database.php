@@ -34,6 +34,7 @@ class Database {
                     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES   => true,
+                    PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '+07:00'", // NOW() theo giờ Việt Nam, khớp với PHP
                 ]);
             } catch (PDOException $e) {
                 // Ghi log lỗi, không hiển thị thông tin nhạy cảm ra ngoài

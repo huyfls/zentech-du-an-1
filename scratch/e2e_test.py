@@ -61,11 +61,11 @@ tok=token(c,"/checkout")
 s,b,h=req(c,"POST","/order/place",{"csrf_token":tok,"receiver_name":"E2E","receiver_phone":"0912345678","shipping_address":"1 Test St","payment_method":"cod"})
 oid=sql(f"select max(id) from orders where user_id=(select id from users where email='{email}')")
 check("Đặt hàng thành công",s==302 and oid not in("","NULL"),(s,h.get('Location')))
-check("Tồn kho giảm đúng 2",int(sql(f"select stock_qty from product_variants where id={vid}"))==st0-2)
+check("Đơn COD có tài khoản: chưa trừ kho khi vừa đặt",int(sql(f"select stock_qty from product_variants where id={vid}"))==st0)
 tok=token(c,f"/orders/{oid}")
 s,_,_=req(c,"POST",f"/orders/cancel/{oid}",{"csrf_token":tok}); check("Hủy đơn thành công (302)",s==302,s)
 check("Trạng thái đơn chuyển sang đã hủy",sql(f"select status from orders where id={oid}")=="cancelled")
-check("Hủy đơn hoàn lại tồn kho",int(sql(f"select stock_qty from product_variants where id={vid}"))==st0,sql(f"select stock_qty from product_variants where id={vid}"))
+check("Hủy đơn chưa xác nhận: kho giữ nguyên",int(sql(f"select stock_qty from product_variants where id={vid}"))==st0,sql(f"select stock_qty from product_variants where id={vid}"))
 s,_,_=req(c,"POST",f"/orders/cancel/{oid}",{"csrf_token":tok}); 
 check("Hủy lần hai không cộng kho thêm",int(sql(f"select stock_qty from product_variants where id={vid}"))==st0)
 # admin: temp admin
@@ -87,7 +87,9 @@ s,_,h=req(a,"POST",f"/admin/orders/update/{oid2}",{"status":"delivered"}); check
 s,_,h=req(a,"POST",f"/admin/orders/update/{oid2}",{"csrf_token":tok,"status":"delivered"})
 check("Không cho nhảy trạng thái từ chờ xử lý sang đã giao",sql(f"select status from orders where id={oid2}")=="pending",sql(f"select status from orders where id={oid2}"))
 check("Sau cập nhật chuyển về trang chi tiết đơn",h.get("Location","").endswith(f"/admin/orders/detail/{oid2}"),h.get("Location"))
-for st in ["confirmed","processing","handed_over","shipping"]:
+sb=int(sql(f"select stock_qty from product_variants where id={vid}")); req(a,"POST",f"/admin/orders/update/{oid2}",{"csrf_token":tok,"status":"confirmed"})
+check("Nhân viên xác nhận đơn COD thì mới trừ kho",int(sql(f"select stock_qty from product_variants where id={vid}"))==sb-1,sb)
+for st in ["processing","handed_over","shipping"]:
     req(a,"POST",f"/admin/orders/update/{oid2}",{"csrf_token":tok,"status":st})
 check("Chuỗi trạng thái một chiều đến shipper đang giao",sql(f"select status from orders where id={oid2}")=="shipping")
 s0=int(sql(f"select stock_qty from product_variants where id={vid}"))
@@ -132,8 +134,11 @@ H={"X-CSRF-Token":token(c,"/san-pham/"+slug),"X-Requested-With":"XMLHttpRequest"
 req(c,"POST","/cart/add",{"variant_id":vid,"quantity":1},H); ctok=token(c,"/checkout")
 price=int(sql(f"select coalesce(sale_price,price) from product_variants where id={vid}"))
 if price+ (0 if price>=500000 else 30000) <= total:
+    sw=int(sql(f"select stock_qty from product_variants where id={vid}"))
     req(c,"POST","/order/place",{"csrf_token":ctok,"receiver_name":"E2E","receiver_phone":"0912345678","shipping_address":"1 Test St","payment_method":"wallet"})
     oid3=sql(f"select max(id) from orders where user_id=(select id from users where email='{email}')")
+    check("Đơn trả trước (ví) trừ kho ngay khi đặt",int(sql(f"select stock_qty from product_variants where id={vid}"))==sw-1,sw)
+    check("Mã đơn mang đúng ngày giờ Việt Nam, khớp ngày tạo trong database",sql(f"select order_code like concat('ZT',date_format(created_at,'%Y%m%d'),'%') and abs(timestampdiff(minute,created_at,now()))<2 from orders where id={oid3}")=="1")
     check("Thanh toán bằng ví: đơn đã thanh toán, ví bị trừ",sql(f"select concat(payment_method,'/',payment_status) from orders where id={oid3}")=="wallet/paid" and int(sql(f"select wallet_balance from users where email='{email}'"))==total-int(sql(f"select total_amount from orders where id={oid3}")))
     tok=token(a,f"/admin/orders/detail/{oid3}")
     for st in ["confirmed","processing","handed_over"]: req(a,"POST",f"/admin/orders/update/{oid3}",{"csrf_token":tok,"status":st})
@@ -158,7 +163,7 @@ sql(f"delete from coupons where code in ('E2ECAT{ts}','E2EOK{ts}')")
 s,b,_=req(a,"GET","/admin?range=7d&status=pending"); check("Bộ lọc dashboard chạy, không cảnh báo PHP",s==200 and "Bộ lọc" not in b[:0] and not re.search(r"(Warning|Fatal error|Notice|Deprecated)</b>",b),s)
 s,b,_=req(a,"GET","/admin?range=custom&from=2026-13-40&to=abc"); check("Bộ lọc dashboard bỏ qua ngày sai",s==200,s)
 # kiểm tra email tức thì, địa chỉ mặc định, mã giảm giá theo sản phẩm, quyền đánh giá sau khi nhận, chống spam giỏ
-s,b,_=req(c,"GET","/auth/check-email?email=thanhhuyfls@gmail.com"); check("Kiểm tra email: báo email đã được dùng",'"ok": false' in b and "đã được sử dụng" in b,b[:120])
+s,b,_=req(c,"GET","/auth/check-email?email=quantri@zentech.vn"); check("Kiểm tra email: báo email đã được dùng",'"ok": false' in b and "đã được sử dụng" in b,b[:120])
 s,b,_=req(c,"GET","/auth/check-email?email=abc"); check("Kiểm tra email: báo sai định dạng",'"ok": false' in b and "định dạng" in b,b[:120])
 uid=sql(f"select id from users where email='{email}'")
 sql(f"insert into addresses(user_id,receiver_name,phone,province,district,ward,street,is_default) values({uid},'Người Nhận Mặc Định','0987654321','TP.HCM','Quận 1','Bến Nghé','12 Lê Lợi',1)")
@@ -285,11 +290,20 @@ check("Khách không đăng nhập gửi trả hàng: hoàn qua ngân hàng, hi�
 req(nv,"POST",f"/admin/returns/{o6}",{"csrf_token":t,"decision":"approve"}); check("Duyệt trả hàng đơn không đăng nhập: hàng về kho, ghi đã hoàn tiền",sql(f"select concat(status,'/',payment_status) from orders where id={o6}")=="returned/refunded" and stk()==k6+1,(gst(o6),stk()))
 for x in sql(f"select r.evidence_url from order_returns r join orders o on o.id=r.order_id where o.receiver_phone='{ph}'").split(): os.remove("public"+x) if os.path.exists("public"+x) else None
 sql(f"delete from orders where receiver_phone in ('{ph}','{ph2}')"); sql(f"update product_variants set stock_qty={ost4} where id={vid}")
+# mở web qua tunnel/proxy (có X-Forwarded-For) thì không hiện liên kết đặt lại mật khẩu, kể cả khi máy chủ chạy ở localhost
+fp,_=client(); t=token(fp,"/quen-mat-khau"); HP={"X-Forwarded-For":"203.0.113.9","CF-Connecting-IP":"203.0.113.9"}
+req(fp,"POST","/quen-mat-khau",{"csrf_token":t,"email":email},HP); s,b,_=req(fp,"GET","/quen-mat-khau",None,HP)
+check("Truy cập qua tunnel: không hiện liên kết đặt lại mật khẩu","dat-lai-mat-khau/" not in b,s)
+fp,_=client(); t=token(fp,"/quen-mat-khau"); req(fp,"POST","/quen-mat-khau",{"csrf_token":t,"email":email}); s,b,_=req(fp,"GET","/quen-mat-khau")
+check("Truy cập thẳng trên máy: vẫn hiện liên kết để thử (môi trường phát triển)","dat-lai-mat-khau/" in b,s)
+sql(f"delete from password_resets where user_id=(select id from users where email='{email}')")
 # non-admin can't access admin
 s,_,h=req(c,"GET","/admin"); check("Khách hàng không vào được khu quản trị",s in(302,403),s)
 # cleanup
 for f in sql(f"select evidence_url from order_returns where user_id=(select id from users where email='{email}')").split():
     os.remove("public"+f) if os.path.exists("public"+f) else None
+# trả lại kho cho các đơn thử còn giữ hàng trước khi xóa, để chạy kiểm thử không làm hụt tồn kho thật
+sql(f"update product_variants pv join order_items oi on oi.variant_id=pv.id join orders o on o.id=oi.order_id set pv.stock_qty=pv.stock_qty+oi.quantity where o.stock_held=1 and o.user_id in (select id from users where email in ('{email}'))")
 sql(f"delete from orders where user_id in (select id from users where email in ('{email}'))")
 sql(f"delete from users where email in ('{email}','{aemail}')")
 print("\nALL PASS" if ok else "\nSOME FAILED"); sys.exit(0 if ok else 1)
