@@ -77,7 +77,7 @@ ZenTech là website bán gaming gear (chuột, bàn phím, tai nghe, lót chuộ
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Quản trị (toàn quyền) | thanhhuyfls@gmail.com | huy103 |
+| Quản trị (toàn quyền) | quantri@zentech.vn | Zentech@123 |
 | Nhân viên bán hàng (đơn hàng, hoàn hàng) | donhang@zentech.vn | Zentech@123 |
 | Quản lý sản phẩm (sản phẩm, mã giảm giá) | sanpham@zentech.vn | Zentech@123 |
 | Khách hàng | nguyenvanan@gmail.com | Password@123 |
@@ -175,7 +175,7 @@ Mật khẩu băm bcrypt; token đặt lại mật khẩu chỉ lưu dạng băm
 - [ ] Đối chiếu bộ mã câu hỏi `zentech_survey_codebook.json` với form thật.
 - [ ] Mở các file Word trong `NOP_BAI_GIAI_DOAN_1/` xem định dạng; ảnh chụp giao diện trong báo cáo đang là bản cũ, nên chụp lại nếu cần.
 - [ ] Chạy thử kịch bản demo ở mục 3.3 trên chính máy sẽ trình bày.
-- [ ] Đổi mật khẩu admin nếu repo vẫn công khai (mật khẩu `huy103` đang nằm trong file SQL công khai).
+- [x] Thay tài khoản admin cá nhân bằng tài khoản mẫu `quantri@zentech.vn` (09/12/2026).
 - [ ] Mỗi thành viên đọc mục 4, 5 và 9 để trả lời được câu hỏi.
 - [ ] Sao lưu database trước buổi demo (thư mục `backup/`).
 
@@ -268,7 +268,7 @@ Các chức năng thêm sau khi hoàn thiện báo cáo này. Chi tiết từng 
 
   | Vai trò | Tài khoản demo | Được vào |
   |---|---|---|
-  | Quản trị viên | thanhhuyfls@gmail.com | Tất cả |
+  | Quản trị viên | quantri@zentech.vn | Tất cả |
   | Nhân viên bán hàng | donhang@zentech.vn (Lê Minh Cường) | Tổng quan, Đơn hàng, Hoàn hàng |
   | Quản lý sản phẩm | sanpham@zentech.vn (Phạm Thu Hà) | Tổng quan, Sản phẩm, Mã giảm giá |
 

@@ -158,7 +158,7 @@ sql(f"delete from coupons where code in ('E2ECAT{ts}','E2EOK{ts}')")
 s,b,_=req(a,"GET","/admin?range=7d&status=pending"); check("Bộ lọc dashboard chạy, không cảnh báo PHP",s==200 and "Bộ lọc" not in b[:0] and not re.search(r"(Warning|Fatal error|Notice|Deprecated)</b>",b),s)
 s,b,_=req(a,"GET","/admin?range=custom&from=2026-13-40&to=abc"); check("Bộ lọc dashboard bỏ qua ngày sai",s==200,s)
 # kiểm tra email tức thì, địa chỉ mặc định, mã giảm giá theo sản phẩm, quyền đánh giá sau khi nhận, chống spam giỏ
-s,b,_=req(c,"GET","/auth/check-email?email=thanhhuyfls@gmail.com"); check("Kiểm tra email: báo email đã được dùng",'"ok": false' in b and "đã được sử dụng" in b,b[:120])
+s,b,_=req(c,"GET","/auth/check-email?email=quantri@zentech.vn"); check("Kiểm tra email: báo email đã được dùng",'"ok": false' in b and "đã được sử dụng" in b,b[:120])
 s,b,_=req(c,"GET","/auth/check-email?email=abc"); check("Kiểm tra email: báo sai định dạng",'"ok": false' in b and "định dạng" in b,b[:120])
 uid=sql(f"select id from users where email='{email}'")
 sql(f"insert into addresses(user_id,receiver_name,phone,province,district,ward,street,is_default) values({uid},'Người Nhận Mặc Định','0987654321','TP.HCM','Quận 1','Bến Nghé','12 Lê Lợi',1)")

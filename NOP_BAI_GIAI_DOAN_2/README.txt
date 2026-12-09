@@ -26,6 +26,6 @@ Chay nhanh tren Windows:
   4. Trinh duyet mo http://localhost:8001  (quan tri: /admin)
 
 Tai khoan quan tri (moi tai khoan lam mot viec):
-  thanhhuyfls@gmail.com / huy103        Quan tri vien - toan quyen
+  quantri@zentech.vn / Zentech@123      Quan tri vien - toan quyen
   donhang@zentech.vn / Zentech@123      Nhan vien ban hang - don hang, hoan hang
   sanpham@zentech.vn / Zentech@123      Quan ly san pham - san pham, bien the, ma giam gia
