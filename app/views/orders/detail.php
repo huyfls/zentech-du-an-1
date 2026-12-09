@@ -9,6 +9,7 @@
 $steps = ['pending', 'confirmed', 'processing', 'handed_over', 'shipping', 'delivered', 'completed'];
 $stepAt = array_search($order['status'], $steps, true);
 if ($stepAt === false) $stepAt = in_array($order['status'], ['return_requested', 'returned'], true) ? 5 : -1;
+$guest = $order['user_id'] === null; // đặt không đăng nhập: không có ví, đánh giá, nút "Đã nhận hàng"
 $canReturn = OrderModel::canReturn($order);
 ?>
 
@@ -16,7 +17,7 @@ $canReturn = OrderModel::canReturn($order);
     <nav class="flex items-center gap-2 text-xs text-zinc-400 mb-6">
         <a href="/" class="hover:text-accent-400">Trang chủ</a>
         <span>/</span>
-        <a href="/orders" class="hover:text-accent-400">Đơn hàng</a>
+        <a href="<?= $guest ? '/tra-cuu-don' : '/orders' ?>" class="hover:text-accent-400"><?= $guest ? 'Tra cứu đơn' : 'Đơn hàng' ?></a>
         <span>/</span>
         <span class="text-zinc-200"><?= htmlspecialchars($order['order_code']) ?></span>
     </nav>
@@ -44,13 +45,13 @@ $canReturn = OrderModel::canReturn($order);
                 </button>
             </form>
         <?php endif; ?>
-        <?php if ($order['status'] === 'shipping'): ?>
+        <?php if (!$guest && $order['status'] === 'shipping'): ?>
             <form action="/orders/received/<?= $order['id'] ?>" method="POST" onsubmit="return confirm('Xác nhận bạn đã nhận đủ hàng?')">
 <?= Csrf::field() ?>
                 <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-accent-500 hover:bg-accent-400 text-white transition">Đã nhận hàng</button>
             </form>
         <?php endif; ?>
-        <?php if (in_array($order['status'], ['delivered', 'completed', 'return_requested'], true) && !empty($order['items'][0]['product_slug'])): ?>
+        <?php if (!$guest && in_array($order['status'], ['delivered', 'completed', 'return_requested'], true) && !empty($order['items'][0]['product_slug'])): ?>
             <a href="/san-pham/<?= e($order['items'][0]['product_slug']) ?>#tabs" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-200 border border-zinc-700">Đánh giá sản phẩm</a>
         <?php endif; ?>
         </div>
@@ -66,6 +67,13 @@ $canReturn = OrderModel::canReturn($order);
         </li>
         <?php endforeach; ?>
     </ol>
+    <?php endif; ?>
+    <?php if ($guest && $order['status'] === 'pending'): ?>
+        <div class="mb-6 p-4 rounded-2xl bg-accent-500/10 border border-accent-500/20 text-sm text-zinc-300">
+            <strong class="text-zinc-100">Nhân viên sẽ gọi số <?= e($order['receiver_phone']) ?> để xác nhận đơn.</strong>
+            Hàng chỉ được giữ cho bạn sau khi xác nhận qua điện thoại.<?php if ((int) $order['call_count'] > 0): ?> Shop đã gọi <?= (int) $order['call_count'] ?>/<?= OrderModel::MAX_CALLS ?> lần chưa được, vui lòng để ý điện thoại.<?php endif; ?>
+            <br>Lưu lại mã đơn <strong class="font-mono text-zinc-100"><?= e($order['order_code']) ?></strong> để xem lại ở trang <a href="/tra-cuu-don" class="text-accent-400 hover:underline">Tra cứu đơn</a>.
+        </div>
     <?php endif; ?>
     <?php if ((int) $order['fail_count'] > 0 && in_array($order['status'], ['handed_over', 'shipping'], true)): ?>
         <div class="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">Giao hàng thất bại <?= (int) $order['fail_count'] ?>/<?= OrderModel::MAX_FAILS ?> lần. Vui lòng giữ máy để shipper liên hệ; thất bại <?= OrderModel::MAX_FAILS ?> lần đơn sẽ bị hủy.</div>
@@ -111,11 +119,13 @@ $canReturn = OrderModel::canReturn($order);
                 <textarea name="description" required minlength="10" maxlength="2000" rows="3" placeholder="Mô tả tình trạng sản phẩm..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-white"></textarea></label>
             <label class="block"><span class="block mb-1 text-zinc-300">Ảnh minh chứng * (JPG/PNG/WEBP, tối đa 5MB)</span>
                 <input type="file" name="evidence" required accept="image/jpeg,image/png,image/webp" class="text-zinc-300"></label>
+            <?php if (!$guest): ?>
             <fieldset class="space-y-1.5"><legend class="mb-1 text-zinc-300">Nhận tiền hoàn về *</legend>
                 <label class="flex items-center gap-2"><input type="radio" name="refund_method" value="wallet" checked onchange="this.form.bank_info.required=false;document.getElementById('bank-box').hidden=true"> Ví ZenTech (nhận ngay khi shop duyệt)</label>
                 <label class="flex items-center gap-2"><input type="radio" name="refund_method" value="bank" onchange="this.form.bank_info.required=true;document.getElementById('bank-box').hidden=false"> Tài khoản ngân hàng</label>
             </fieldset>
-            <div id="bank-box" hidden><input name="bank_info" maxlength="255" placeholder="Ngân hàng - Số tài khoản - Tên chủ tài khoản" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-white"></div>
+            <?php endif; ?>
+            <div id="bank-box" <?= $guest ? '' : 'hidden' ?>><?php if ($guest): ?><span class="block mb-1 text-zinc-300">Tài khoản ngân hàng nhận tiền hoàn *</span><?php endif; ?><input name="bank_info" <?= $guest ? 'required' : '' ?> aria-label="Tài khoản ngân hàng nhận tiền hoàn" maxlength="255" placeholder="Ngân hàng - Số tài khoản - Tên chủ tài khoản" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-white"></div>
             <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-amber-500 text-black">Gửi yêu cầu trả hàng</button>
         </form>
     </details>

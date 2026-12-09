@@ -6,6 +6,7 @@
  *   $cartItems   : array
  *   $subtotal    : float
  *   $shippingFee : int
+ *   $me          : array|null (null = khách không đăng nhập)
  */
 $total = $subtotal + $shippingFee;
 $flash = $_SESSION['flash'] ?? null;
@@ -36,6 +37,13 @@ unset($_SESSION['flash']);
     <?php elseif (!empty($flash['error'])): ?>
         <div class="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400">
             <?= htmlspecialchars($flash['error']) ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!$me): ?>
+        <div class="mb-6 p-4 rounded-xl bg-accent-500/10 border border-accent-500/20 text-sm text-zinc-300">
+            Không cần đăng nhập: nhập số điện thoại và địa chỉ, nhân viên sẽ gọi để xác nhận đơn.
+            Muốn dùng mã giảm giá, ví hoặc trả tiền trước, hãy <a href="/auth/login?redirect=/checkout" class="text-accent-400 font-semibold hover:underline">đăng nhập</a>.
         </div>
     <?php endif; ?>
 
@@ -116,13 +124,13 @@ unset($_SESSION['flash']);
                 </h2>
 
                 <div class="space-y-3" role="radiogroup" aria-label="Phương thức thanh toán">
-                    <?php $pmSel = $flash['old']['payment_method'] ?? 'cod'; $bal = (float) ($me['wallet_balance'] ?? 0); ?>
-                    <?php foreach ([
+                    <?php $pmSel = $me ? ($flash['old']['payment_method'] ?? 'cod') : 'cod'; $bal = (float) ($me['wallet_balance'] ?? 0); ?>
+                    <?php foreach (array_slice([
                         'cod'    => ['Thanh toán khi nhận hàng (COD)', 'Trả tiền mặt cho shipper khi nhận hàng'],
                         'online' => ['Thanh toán online (thẻ / QR)', 'Bản demo: cổng thanh toán giả lập, đơn được ghi nhận đã thanh toán ngay. Hủy/trả hàng hoàn về ví ZenTech'],
                         'bank_transfer' => ['Chuyển khoản qua SePay (quét mã QR)', 'Sau khi đặt, trang đơn hàng hiện mã QR kèm nội dung chuyển khoản là mã đơn. Tiền về là đơn tự chuyển sang đã thanh toán'],
                         'wallet' => ['Ví ZenTech — số dư ' . number_format($bal, 0, ',', '.') . '₫', 'Trừ thẳng vào số dư ví (tiền hoàn từ đơn hủy/trả hàng)'],
-                    ] as $val => [$title, $sub]): ?>
+                    ], 0, $me ? null : 1) as $val => [$title, $sub]): ?>
                     <label class="flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition has-[:checked]:border-accent-500 has-[:checked]:bg-accent-500/5 border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 <?= $val === 'wallet' && $bal <= 0 ? 'opacity-60' : '' ?>">
                         <input type="radio" name="payment_method" value="<?= $val ?>" <?= $pmSel === $val ? 'checked' : '' ?> <?= $val === 'wallet' && $bal <= 0 ? 'disabled' : '' ?> class="text-accent-500 focus:ring-0">
                         <div>
@@ -163,6 +171,7 @@ unset($_SESSION['flash']);
                     <?php endforeach; ?>
                 </div>
 
+                <?php if ($me): ?>
                 <!-- Mã giảm giá -->
                 <div>
                     <label class="block text-sm font-medium text-zinc-300 mb-1.5" for="coupon_code">Mã giảm giá (nếu có)</label>
@@ -174,6 +183,7 @@ unset($_SESSION['flash']);
                     </div>
                     <p id="coupon-msg" class="text-[11px] text-zinc-500 mt-1" role="status">Bấm "Áp dụng" để xem số tiền giảm trước khi đặt hàng.</p>
                 </div>
+                <?php endif; ?>
 
                 <!-- Price Breakdown -->
                 <div class="pt-4 border-t border-zinc-800 space-y-2 text-xs">

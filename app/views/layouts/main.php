@@ -317,6 +317,7 @@
                     <li><a class="text-zinc-400 hover:text-accent-400" href="/thuong-hieu">Thương hiệu</a></li>
                     <li><a class="text-zinc-400 hover:text-accent-400" href="/gio-hang">Giỏ hàng</a></li>
                     <li><a class="text-zinc-400 hover:text-accent-400" href="/don-hang">Đơn hàng của tôi</a></li>
+                    <li><a class="text-zinc-400 hover:text-accent-400" href="/tra-cuu-don">Tra cứu đơn (không đăng nhập)</a></li>
                 </ul>
             </nav>
             <div class="md:col-span-4">

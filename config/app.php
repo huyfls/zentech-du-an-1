@@ -3,9 +3,15 @@
  * Cấu hình ứng dụng ZenTech
  */
 
+// Giờ Việt Nam cho cả PHP và MySQL (XAMPP mặc định Europe/Berlin, lệch 6 tiếng so với giờ của database)
+date_default_timezone_set('Asia/Ho_Chi_Minh');
+
 // Môi trường: 'development' | 'production'
 // Môi trường: biến APP_ENV nếu có; mặc định 'development' khi chạy trên máy (localhost), còn lại là 'production'
-$isLocalHost = PHP_SAPI === 'cli' || in_array($_SERVER['SERVER_NAME'] ?? 'localhost', ['localhost', '127.0.0.1', '::1'], true);
+// Chỉ coi là chạy trên máy cá nhân khi truy cập thẳng từ chính máy này. Tunnel Cloudflare chuyển tiếp từ localhost nhưng
+// kèm header X-Forwarded-For / CF-Connecting-IP, nên vẫn là production: không hiện lỗi chi tiết và liên kết đặt lại mật khẩu.
+$isLocalHost = PHP_SAPI === 'cli' || (in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+    && empty($_SERVER['HTTP_X_FORWARDED_FOR']) && empty($_SERVER['HTTP_CF_CONNECTING_IP']) && empty($_SERVER['HTTP_FORWARDED']));
 define('APP_ENV',      getenv('APP_ENV') ?: ($isLocalHost ? 'development' : 'production'));
 define('APP_NAME',     'ZenTech');
 // Tự động phát hiện APP_URL theo môi trường chạy (PHP dev server hoặc Apache XAMPP)

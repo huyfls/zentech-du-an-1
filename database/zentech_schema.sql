@@ -503,7 +503,7 @@ INSERT INTO roles (id, name, description) VALUES
 -- Users (mật khẩu hash bcrypt của "Password@123")
 -- -------------------------------------------------------
 INSERT INTO users (id, role_id, full_name, email, phone, password_hash, is_active) VALUES
-(1, 1, 'Admin ZenTech',  'thanhhuyfls@gmail.com',       '0909000001', '$2y$10$WFb89ZkhO13q9grT4NHlIeqzkG.bAdqBIUsQa4huaCNKesWEIFCju', 1),
+(1, 1, 'Admin ZenTech',  'quantri@zentech.vn',       '0909000001', '$2y$10$RapL3MQmfQZK1b4fpfIFReYEd5GISjqBMiB5ZWTa.Rr2vZ560N51m', 1),
 (2, 2, 'Nguyễn Văn An',  'nguyenvanan@gmail.com',  '0912345678', '$2y$10$hTIH2RlmRqPVpUrIV5LLc.NGwLxLkZOa/4QT.CtyLN1WlWccHcReS',  1),
 (3, 2, 'Trần Thị Bình',  'tranthibinh@gmail.com',  '0923456789', '$2y$10$hTIH2RlmRqPVpUrIV5LLc.NGwLxLkZOa/4QT.CtyLN1WlWccHcReS',  1),
 (4, 3, 'Lê Minh Cường',  'leminhcuong@zentech.vn', '0934567890', '$2y$10$hTIH2RlmRqPVpUrIV5LLc.NGwLxLkZOa/4QT.CtyLN1WlWccHcReS', 1);
@@ -861,3 +861,12 @@ UPDATE users SET full_name = 'Lê Minh Cường', email = 'donhang@zentech.vn', 
 INSERT INTO users (role_id, full_name, email, phone, password_hash, is_active)
   SELECT (SELECT id FROM roles WHERE name = 'product_manager'), 'Phạm Thu Hà', 'sanpham@zentech.vn', '0901234567', '$2y$10$RapL3MQmfQZK1b4fpfIFReYEd5GISjqBMiB5ZWTa.Rr2vZ560N51m', 1 FROM DUAL
   WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'sanpham@zentech.vn');
+
+-- Đặt hàng không cần đăng nhập: orders.user_id = NULL, nhân viên gọi điện xác nhận rồi mới trừ kho
+--   stock_held : 1 = đơn đang giữ hàng (đã trừ kho), 0 = chưa trừ hoặc đã trả về kho
+--   call_count : số lần gọi xác nhận mà không liên lạc được
+ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS stock_held TINYINT(1) NOT NULL DEFAULT 1 AFTER delivered_at,
+  ADD COLUMN IF NOT EXISTS call_count TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER stock_held;
+-- Khách không đăng nhập cũng gửi được yêu cầu trả hàng (user_id = NULL, hoàn tiền qua ngân hàng)
+ALTER TABLE order_returns MODIFY user_id INT UNSIGNED NULL;

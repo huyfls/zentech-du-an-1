@@ -64,7 +64,12 @@ class AdminOrderController extends BaseController
         $return->execute([$id]);
         $return = $return->fetch() ?: null;
 
-        $this->render('admin/orders/detail', compact('order', 'orderLogs', 'return'), 'admin');
+        // Đơn không đăng nhập đang chờ gọi xác nhận: thông tin cho nhân viên xem trước khi gọi
+        $needCall = $order['status'] === 'pending' && $order['user_id'] === null;
+        $history  = $needCall ? $this->orderModel->phoneHistory($order['receiver_phone'], $id) : null;
+        $short    = $order['status'] === 'pending' && !(int) $order['stock_held'] ? $this->orderModel->shortages($id) : [];
+
+        $this->render('admin/orders/detail', compact('order', 'orderLogs', 'return', 'needCall', 'history', 'short'), 'admin');
     }
 
     /**
@@ -87,6 +92,8 @@ class AdminOrderController extends BaseController
                 $this->setFlash('error', 'Trạng thái bạn chọn không tồn tại.');
             } elseif ($status === 'confirmed' && OrderModel::awaitingTransfer($cur)) {
                 $this->setFlash('error', 'Đơn chuyển khoản chưa nhận được tiền. Chờ SePay báo tiền về, hoặc kiểm tra tài khoản rồi bấm "Đã nhận tiền" trước khi xác nhận đơn.');
+            } elseif ($status === 'confirmed' && $cur['status'] === 'pending' && $short = $this->orderModel->shortages($id)) {
+                $this->setFlash('error', 'Không đủ hàng để xác nhận: ' . implode(', ', $short) . '. Báo lại cho khách, rồi nhập thêm hàng hoặc hủy đơn.');
             } elseif ($status === 'completed' && $cur['status'] === 'delivered') {
                 $this->setFlash('error', 'Khách vẫn còn trong hạn ' . OrderModel::RETURN_DAYS . ' ngày trả hàng, chưa thể đánh dấu hoàn thành.');
             } else {
@@ -121,6 +128,15 @@ class AdminOrderController extends BaseController
         $this->redirect('/admin/orders/detail/' . $id);
     }
 
+    /** POST - Gọi xác nhận nhưng không liên lạc được khách. */
+    public function callFailed(int $id): void
+    {
+        $n = $this->orderModel->callFailed($id, (int) $_SESSION['user_id'], (string) $this->getPost('note', ''));
+        if ($n === null) $this->setFlash('error', 'Đơn này không chờ gọi xác nhận.');
+        else $this->setFlash('success', $n >= OrderModel::MAX_CALLS ? "Gọi lần $n không được: đơn đã bị hủy." : "Đã ghi nhận gọi lần $n/" . OrderModel::MAX_CALLS . ' không liên lạc được.');
+        $this->redirect('/admin/orders/detail/' . $id);
+    }
+
     /** POST - Ghi nhận một lần giao thất bại (đơn vị vận chuyển hoặc shipper). */
     public function deliveryFailed(int $id): void
     {
@@ -136,8 +152,9 @@ class AdminOrderController extends BaseController
     {
         $tab = $this->getGet('tab', 'pending') === 'done' ? 'done' : 'pending';
         $st = $this->pdo->prepare("
-            SELECT r.*, o.order_code, o.total_amount, o.payment_method, u.full_name, u.email
-            FROM order_returns r JOIN orders o ON o.id = r.order_id JOIN users u ON u.id = r.user_id
+            SELECT r.*, o.order_code, o.total_amount, o.payment_method,
+                   COALESCE(u.full_name, o.receiver_name) AS full_name, COALESCE(u.email, CONCAT('Không đăng nhập · ', o.receiver_phone)) AS email
+            FROM order_returns r JOIN orders o ON o.id = r.order_id LEFT JOIN users u ON u.id = r.user_id
             WHERE r.status " . ($tab === 'pending' ? "= 'pending'" : "<> 'pending'") . "
             ORDER BY r.created_at DESC LIMIT 100");
         $st->execute();

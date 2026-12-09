@@ -8,7 +8,7 @@
  *   $status, $search
  *   $counts: array
  */
-$statusTabs = ['' => ['Tất cả', $counts['all'] ?? 0]];
+$statusTabs = ['' => ['Tất cả', $counts['all'] ?? 0], 'call' => ['Cần gọi xác nhận', $counts['call'] ?? 0]];
 foreach (OrderModel::LABELS as $k => $l) $statusTabs[$k] = [$l, $counts[$k] ?? 0];
 ?>
 
@@ -83,7 +83,8 @@ foreach (OrderModel::LABELS as $k => $l) $statusTabs[$k] = [$l, $counts[$k] ?? 0
                                         <?= htmlspecialchars($o['order_code']) ?>
                                     </a>
                                 </td>
-                                <td class="py-3 px-4 text-zinc-200 font-semibold"><?= htmlspecialchars($o['receiver_name']) ?></td>
+                                <td class="py-3 px-4 text-zinc-200 font-semibold"><?= htmlspecialchars($o['receiver_name']) ?>
+                                    <?php if ($o['user_id'] === null): ?><div class="text-[11px] font-normal text-zinc-500">Không đăng nhập<?= $o['status'] === 'pending' ? ' · đã gọi ' . (int) $o['call_count'] . '/' . OrderModel::MAX_CALLS : '' ?></div><?php endif; ?></td>
                                 <td class="py-3 px-4 text-zinc-400 font-mono"><?= htmlspecialchars($o['receiver_phone']) ?></td>
                                 <td class="py-3 px-4 font-bold text-accent-400">
                                     <?= number_format($o['total_amount'], 0, ',', '.') ?>₫
