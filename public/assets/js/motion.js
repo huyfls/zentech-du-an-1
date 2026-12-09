@@ -20,12 +20,11 @@
             if (r.bottom < -200 || r.top > innerHeight + 200) return;
             el.style.transform = 'translate3d(0,' + (((r.top + r.height / 2 - innerHeight / 2) * parseFloat(el.dataset.par)) * -1).toFixed(1) + 'px,0)';
         });
-        if (!document.hidden) requestAnimationFrame(frame);
+        requestAnimationFrame(frame); // trình duyệt tự ngừng khi tab bị ẩn
     }
     addEventListener('scroll', function () { target = window.scrollY; if (header) header.classList.toggle('zt-scrolled', target > 8); }, { passive: true });
     if (fine) addEventListener('pointermove', function (e) { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; }, { passive: true });
     target = cur = window.scrollY; requestAnimationFrame(frame);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) requestAnimationFrame(frame); });
 
     // ---- Hiện dần khi cuộn tới, các thẻ trong cùng hàng vào lần lượt ----
     var rvSel = 'main section > *, main article, main h1, main h2, main table, main form, footer > div';
@@ -55,6 +54,39 @@
         });
     }
 
+    // ---- Tuyết rơi: hạt mềm màu xanh băng nhạt để thấy được cả trên nền trắng lẫn nền tối ----
+    (function () {
+        var cv = document.createElement('canvas'), ctx = cv.getContext('2d'), W, H, flakes = [], last = 0;
+        cv.id = 'zt-snow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+        // Vẽ sẵn 2 kiểu hạt (nét và mờ), mỗi khung hình chỉ dán ảnh nên nhẹ
+        var sprites = [.6, .15].map(function (core) {
+            var c = document.createElement('canvas'), g = c.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+            c.width = c.height = 48;
+            r.addColorStop(0, 'rgba(206,221,243,1)'); r.addColorStop(core, 'rgba(190,208,235,.85)'); r.addColorStop(1, 'rgba(180,200,230,0)');
+            g.fillStyle = r; g.fillRect(0, 0, 48, 48); return c;
+        });
+        function make(y) {
+            var near = Math.random(); // 0 = xa (nhỏ, chậm), 1 = gần (to, nhanh, mờ)
+            return { x: Math.random() * W, y: y, size: 4 + near * near * 16, v: 22 + near * 48, sway: 8 + Math.random() * 22, ph: Math.random() * 6.3, a: .9 - near * .35, img: sprites[near > .7 ? 1 : 0] };
+        }
+        function resize() {
+            cv.width = W = innerWidth; cv.height = H = innerHeight; // hạt mềm nên không cần độ phân giải retina
+            var n = Math.min(90, Math.round(W * H / 14000));
+            flakes.length = Math.min(flakes.length, n);
+            while (flakes.length < n) flakes.push(make(Math.random() * H));
+        }
+        function fall(t) {
+            var dt = Math.min(.05, (t - last) / 1000); last = t;
+            ctx.clearRect(0, 0, W, H);
+            flakes.forEach(function (f, i) {
+                f.y += f.v * dt; f.ph += dt * .8; f.x += Math.sin(f.ph) * f.sway * dt;
+                if (f.y > H + 20) f = flakes[i] = make(-20);
+                ctx.globalAlpha = f.a; ctx.drawImage(f.img, f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
+            });
+            requestAnimationFrame(fall);
+        }
+        resize(); addEventListener('resize', resize); requestAnimationFrame(fall);
+    })();
 
     // ---- Bay vào giỏ hàng: ztFly(phầnTửẢnh) ----
     window.ztFly = function (src) {
