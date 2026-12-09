@@ -67,7 +67,7 @@ class AdminOrderController extends BaseController
         // Đơn không đăng nhập đang chờ gọi xác nhận: thông tin cho nhân viên xem trước khi gọi
         $needCall = $order['status'] === 'pending' && $order['user_id'] === null;
         $history  = $needCall ? $this->orderModel->phoneHistory($order['receiver_phone'], $id) : null;
-        $short    = $needCall ? $this->orderModel->shortages($id) : [];
+        $short    = $order['status'] === 'pending' && !(int) $order['stock_held'] ? $this->orderModel->shortages($id) : [];
 
         $this->render('admin/orders/detail', compact('order', 'orderLogs', 'return', 'needCall', 'history', 'short'), 'admin');
     }

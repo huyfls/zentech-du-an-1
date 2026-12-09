@@ -32,6 +32,9 @@ $statuses = OrderModel::LABELS;
                 <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20">Đã nhận tiền chuyển khoản</button>
             </form>
 <?php endif; ?>
+<?php if ($short && !$needCall): ?>
+            <p role="alert" class="text-xs text-red-400 font-semibold max-w-md text-right">Không đủ hàng để xác nhận: <?= e(implode(', ', $short)) ?>.</p>
+<?php endif; ?>
 <?php if ($next): ?>
             <div class="flex flex-wrap justify-end gap-2">
                 <?php foreach ($next as $k): ?>

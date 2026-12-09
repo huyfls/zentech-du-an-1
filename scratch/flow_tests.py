@@ -47,7 +47,7 @@ check("Thanh toán", "Giữ lại địa chỉ đã nhập sau khi báo lỗi", 
 t = tok(c, "/checkout"); s, b = follow(c, "POST", "/order/place", {"csrf_token": t, "receiver_name": "Flow", "receiver_phone": "0912345678", "shipping_address": "1 Test", "payment_method": "cod"})
 oid = sql(f"select max(id) from orders where user_id=(select id from users where email='{em}')")
 check("Thanh toán", "Đặt hàng thành công, hiện thông báo", "Đặt hàng thành công" in b and oid not in ("", "NULL"))
-check("Thanh toán", "Trừ tồn kho đúng số lượng đặt", int(sql(f"select stock_qty from product_variants where id={vid}")) == stock0 - 2)
+check("Thanh toán", "Đơn COD chưa trừ kho cho tới khi nhân viên xác nhận", int(sql(f"select stock_qty from product_variants where id={vid}")) == stock0)
 t = tok(c, f"/orders/{oid}"); s, b = follow(c, "POST", f"/orders/cancel/{oid}", {"csrf_token": t})
 check("Đơn hàng", "Hủy đơn đang chờ: đổi trạng thái và có thông báo", sql(f"select status from orders where id={oid}") == "cancelled" and "hủy thành công" in b)
 # --- Mã giảm giá
