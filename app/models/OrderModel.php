@@ -46,14 +46,14 @@ class OrderModel extends BaseModel
     /**
      * Quy trình đặt hàng an toàn (Database Transaction với FOR UPDATE lock)
      *
-     * @param int   $userId
+     * @param int|null $userId  null = khách không đăng nhập: chỉ COD, chưa trừ kho cho tới khi nhân viên gọi xác nhận
      * @param array $addressInfo ['receiver_name', 'receiver_phone', 'shipping_address', 'note']
      * @param array $cartItems   [$variantId => ['variant_id', 'product_name', 'variant_info', 'price', 'quantity']]
      * @param string $paymentMethod 'cod' | 'online' (cổng thanh toán giả lập) | 'wallet' (ví ZenTech)
      * @return array ['success' => bool, 'order_id' => int|null, 'order_code' => string, 'message' => string]
      */
     public function placeOrder(
-        int    $userId,
+        ?int   $userId,
         array  $addressInfo,
         array  $cartItems,
         string $paymentMethod = 'cod',
@@ -61,6 +61,9 @@ class OrderModel extends BaseModel
     ): array {
         if (empty($cartItems)) {
             return ['success' => false, 'message' => 'Giỏ hàng đang trống.'];
+        }
+        if ($userId === null && $err = $this->guestOrderError($addressInfo['receiver_phone'], $paymentMethod, $couponCode)) {
+            return ['success' => false, 'message' => $err];
         }
 
         // Bắt đầu Transaction
@@ -154,12 +157,12 @@ class OrderModel extends BaseModel
                     user_id, order_code, receiver_name, receiver_phone, 
                     shipping_address, payment_method, payment_status, 
                     subtotal, shipping_fee, discount_amount, total_amount, 
-                    status, note, created_at
+                    status, note, stock_held, created_at
                 ) VALUES (
                     :user_id, :order_code, :receiver_name, :receiver_phone,
                     :shipping_address, :payment_method, :payment_status,
                     :subtotal, :shipping_fee, :discount, :total_amount,
-                    'pending', :note, NOW()
+                    'pending', :note, :stock_held, NOW()
                 )
             ";
 
@@ -177,6 +180,7 @@ class OrderModel extends BaseModel
                 ':discount'         => $discount,
                 ':total_amount'     => $totalAmount,
                 ':note'             => $addressInfo['note'] ?? '',
+                ':stock_held'       => $userId === null ? 0 : 1,
             ]);
 
             $orderId = (int) $this->pdo->lastInsertId();
@@ -200,7 +204,7 @@ class OrderModel extends BaseModel
             ";
             $itemStmt = $this->pdo->prepare($itemSql);
 
-            // ── BƯỚC 4: Trừ tồn kho từng biến thể ──
+            // ── BƯỚC 4: Trừ tồn kho từng biến thể (đơn không đăng nhập trừ lúc xác nhận, xem holdStock) ──
             $stockSql = "
                 UPDATE product_variants 
                 SET stock_qty = stock_qty - :qty_minus 
@@ -224,6 +228,7 @@ class OrderModel extends BaseModel
                     ':total_price'  => $lineTotal,
                 ]);
 
+                if ($userId === null) continue;
                 // Trừ kho
                 $stockStmt->execute([
                     ':qty_minus' => $qty,
@@ -318,11 +323,11 @@ class OrderModel extends BaseModel
     /**
      * Khách hàng hủy đơn khi ở trạng thái 'pending'
      */
-    public function cancel(int $id, int $userId): bool
+    public function cancel(int $id, ?int $userId): bool
     {
         $this->pdo->beginTransaction();
         try {
-            $order = $this->rawQueryOne("SELECT * FROM orders WHERE id = ? AND user_id = ? FOR UPDATE", [$id, $userId]);
+            $order = $this->rawQueryOne("SELECT * FROM orders WHERE id = ? AND user_id <=> ? FOR UPDATE", [$id, $userId]);
             if (!$order || !in_array($order['status'], self::CUSTOMER_CANCELLABLE, true)) {
                 $this->pdo->rollBack();
                 return false;
@@ -352,7 +357,10 @@ class OrderModel extends BaseModel
         $where = ['1=1'];
         $params = [];
 
-        if (!empty($filters['status'])) {
+        $call = ($filters['status'] ?? '') === 'call'; // đơn không đăng nhập đang chờ nhân viên gọi, đặt trước gọi trước
+        if ($call) {
+            $where[] = "o.status = 'pending' AND o.user_id IS NULL";
+        } elseif (!empty($filters['status'])) {
             $where[] = 'o.status = :status';
             $params[':status'] = $filters['status'];
         }
@@ -375,8 +383,7 @@ class OrderModel extends BaseModel
             LEFT JOIN order_items oi ON oi.order_id = o.id
             WHERE {$whereClause}
             GROUP BY o.id
-            ORDER BY o.created_at DESC
-        ";
+            ORDER BY o.created_at " . ($call ? 'ASC' : 'DESC');
 
         return $this->paginate($sql, $params, $page, $perPage);
     }
@@ -397,6 +404,9 @@ class OrderModel extends BaseModel
     public const PAYMENT_STATUS_LABELS = ['unpaid' => 'Chưa thanh toán', 'paid' => 'Đã thanh toán', 'refunded' => 'Đã hoàn tiền'];
     public const RETURN_REASONS = ['Sản phẩm lỗi / không hoạt động', 'Giao sai sản phẩm / sai phân loại', 'Sản phẩm bị hư hỏng khi vận chuyển', 'Thiếu phụ kiện / quà tặng', 'Không đúng mô tả', 'Lý do khác'];
     public const RETURN_DAYS = 7;   // số ngày được trả hàng kể từ khi khách bấm "Đã nhận hàng"
+    public const MAX_CALLS   = 3;   // gọi xác nhận đủ 3 lần không được thì hủy đơn
+    public const GUEST_MAX_PENDING = 2; // số đơn chờ xác nhận tối đa của một số điện thoại khi không đăng nhập
+    public const NO_ANSWER   = 'Không liên lạc được qua điện thoại';
     public const MAX_FAILS   = 3;   // giao thất bại đủ 3 lần ở một chặng thì hủy đơn, hàng về kho
     public const CUSTOMER_CANCELLABLE = ['pending', 'confirmed', 'processing']; // đã giao cho đơn vị vận chuyển thì không hủy được
 
@@ -445,6 +455,7 @@ class OrderModel extends BaseModel
             if (!in_array($status, self::TRANSITIONS[$o['status']] ?? [], true)) return false;
             if ($status === 'completed' && self::canReturn($o)) return false; // còn trong hạn trả hàng
             if ($status === 'confirmed' && self::awaitingTransfer($o)) return false; // chưa nhận tiền chuyển khoản
+            if ($status === 'confirmed' && !(int) $o['stock_held'] && !$this->holdStock($id)) return false; // không còn đủ hàng
             if ($status === 'delivered') { // giao thành công: tính hạn trả hàng từ lúc này, COD coi như đã thu tiền
                 $this->pdo->prepare("UPDATE orders SET delivered_at = NOW(), payment_status = 'paid' WHERE id = ?")->execute([$id]);
             }
@@ -456,9 +467,68 @@ class OrderModel extends BaseModel
             // sang chặng shipper: đếm lại số lần giao thất bại
             $this->pdo->prepare('UPDATE orders SET status = ?, fail_count = IF(? = "shipping", 0, fail_count), updated_at = NOW() WHERE id = ?')
                       ->execute([$status, $status, $id]);
-            $this->log($id, $o['status'], $status, $changedBy, 'Admin cập nhật: ' . self::LABELS[$status]);
+            $this->log($id, $o['status'], $status, $changedBy, $status === 'confirmed' && $o['user_id'] === null
+                ? 'Đã gọi điện, khách xác nhận đơn' : 'Admin cập nhật: ' . self::LABELS[$status]);
             return true;
         });
+    }
+
+    /** Chặn đơn ảo từ khách không đăng nhập. shortcut: chỉ giới hạn theo số điện thoại; bị phá bằng nhiều số thì thêm mã OTP hoặc CAPTCHA. */
+    private function guestOrderError(string $phone, string $paymentMethod, string $couponCode): ?string
+    {
+        if ($paymentMethod !== 'cod') return 'Đặt hàng không đăng nhập chỉ hỗ trợ thanh toán khi nhận hàng (COD).';
+        if ($couponCode !== '') return 'Vui lòng đăng nhập để dùng mã giảm giá.';
+        $r = $this->rawQueryOne("SELECT COALESCE(SUM(status = 'pending'), 0) AS pending,
+                COALESCE(SUM(status = 'cancelled' AND cancelled_reason = ? AND created_at > NOW() - INTERVAL 30 DAY), 0) AS no_answer
+            FROM orders WHERE receiver_phone = ? AND user_id IS NULL", [self::NO_ANSWER, $phone]);
+        if ((int) $r['pending'] >= self::GUEST_MAX_PENDING) return 'Số điện thoại này đang có ' . (int) $r['pending'] . ' đơn chờ xác nhận. Vui lòng chờ nhân viên gọi trước khi đặt thêm.';
+        if ((int) $r['no_answer'] >= 2) return 'Shop đã nhiều lần không liên lạc được số điện thoại này. Vui lòng đăng nhập để đặt hàng.';
+        return null;
+    }
+
+    /** Trừ kho cho đơn chưa giữ hàng (gọi trong transaction). Thiếu dù chỉ một món thì trả false để hoàn tác hết. */
+    private function holdStock(int $id): bool
+    {
+        $n = (int) $this->rawQueryOne('SELECT COUNT(*) AS n FROM order_items WHERE order_id = ?', [$id])['n'];
+        $st = $this->pdo->prepare('UPDATE product_variants pv JOIN order_items oi ON oi.variant_id = pv.id
+            SET pv.stock_qty = pv.stock_qty - oi.quantity
+            WHERE oi.order_id = ? AND pv.is_active = 1 AND pv.stock_qty >= oi.quantity');
+        $st->execute([$id]);
+        if ($st->rowCount() !== $n) return false;
+        $this->pdo->prepare('UPDATE orders SET stock_held = 1 WHERE id = ?')->execute([$id]);
+        return true;
+    }
+
+    /** Các món không còn đủ hàng của đơn chưa trừ kho, dạng "Tên (cần 2, còn 1)". */
+    public function shortages(int $id): array
+    {
+        return array_column($this->rawQuery("SELECT CONCAT(oi.product_name, ' (cần ', oi.quantity, ', còn ', IF(pv.is_active = 1, pv.stock_qty, 0), ')') AS t
+            FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN product_variants pv ON pv.id = oi.variant_id
+            WHERE oi.order_id = ? AND o.stock_held = 0 AND (pv.id IS NULL OR pv.is_active = 0 OR pv.stock_qty < oi.quantity)", [$id]), 't');
+    }
+
+    /** Lịch sử của một số điện thoại, để nhân viên đoán đơn thật hay đơn ảo trước khi gọi. */
+    public function phoneHistory(string $phone, int $exceptId): array
+    {
+        return $this->rawQueryOne("SELECT COUNT(*) AS total, COALESCE(SUM(status IN ('delivered', 'completed')), 0) AS received,
+                COALESCE(SUM(status = 'cancelled'), 0) AS cancelled FROM orders WHERE receiver_phone = ? AND id <> ?", [$phone, $exceptId]);
+    }
+
+    /** Nhân viên gọi xác nhận mà không liên lạc được; đủ MAX_CALLS lần thì hủy đơn. Trả số lần đã gọi, null nếu đơn không chờ gọi. */
+    public function callFailed(int $id, int $adminId, string $note = ''): ?int
+    {
+        $n = null;
+        $ok = $this->tx($id, function (array $o) use ($id, $adminId, $note, &$n) {
+            if ($o['status'] !== 'pending' || $o['user_id'] !== null) return false;
+            $n = (int) $o['call_count'] + 1;
+            $end = $n >= self::MAX_CALLS;
+            if ($end) $this->restockOrder($id);
+            $this->pdo->prepare('UPDATE orders SET call_count = ?, status = ?, cancelled_reason = ?, updated_at = NOW() WHERE id = ?')
+                      ->execute([$n, $end ? 'cancelled' : 'pending', $end ? self::NO_ANSWER : null, $id]);
+            $this->log($id, 'pending', $end ? 'cancelled' : 'pending', $adminId, "Gọi lần $n không liên lạc được" . ($note !== '' ? ": $note" : '') . ($end ? ' → hủy đơn' : ''));
+            return true;
+        });
+        return $ok ? $n : null;
     }
 
     /** Chuỗi đại diện trạng thái đơn; trang đơn hàng so sánh chuỗi này để tự tải lại khi đơn đổi trạng thái. */
@@ -544,11 +614,12 @@ class OrderModel extends BaseModel
         });
     }
 
-    /** Khách gửi yêu cầu trả hàng (trong RETURN_DAYS ngày kể từ khi nhận). $r đã được controller kiểm tra. */
-    public function requestReturn(int $id, int $userId, array $r): bool
+    /** Khách gửi yêu cầu trả hàng (trong RETURN_DAYS ngày kể từ khi nhận). Controller đã kiểm tra chủ đơn và $r; $userId null = đơn không đăng nhập. */
+    public function requestReturn(int $id, ?int $userId, array $r): bool
     {
         return $this->tx($id, function (array $o) use ($id, $userId, $r) {
-            if ((int) $o['user_id'] !== $userId || !self::canReturn($o)) return false;
+            if (($o['user_id'] === null ? null : (int) $o['user_id']) !== $userId || !self::canReturn($o)) return false;
+            if ($userId === null && $r['refund_method'] !== 'bank') return false; // không có ví để hoàn
             $this->pdo->prepare('INSERT INTO order_returns (order_id, user_id, reason, description, evidence_url, refund_method, bank_info) VALUES (?, ?, ?, ?, ?, ?, ?)')
                       ->execute([$id, $userId, $r['reason'], $r['description'], $r['evidence_url'], $r['refund_method'], $r['bank_info']]);
             $this->pdo->prepare("UPDATE orders SET status = 'return_requested', updated_at = NOW() WHERE id = ?")->execute([$id]);
@@ -616,20 +687,22 @@ class OrderModel extends BaseModel
     /** Đơn đã trả tiền trước (online/ví) mà bị hủy: hoàn toàn bộ về ví ZenTech. */
     private function refundIfPaid(array $o, string $note): void
     {
-        if ($o['payment_status'] !== 'paid') return;
+        if ($o['payment_status'] !== 'paid' || $o['user_id'] === null) return; // khách không đăng nhập không có ví và chỉ trả khi nhận hàng
         $this->walletEntry((int) $o['user_id'], (int) $o['id'], (float) $o['total_amount'], $note);
         $this->pdo->prepare("UPDATE orders SET payment_status = 'refunded' WHERE id = ?")->execute([$o['id']]);
     }
 
-    /** Cộng lại tồn kho theo các dòng của đơn (gọi trong transaction). */
+    /** Cộng lại tồn kho theo các dòng của đơn, chỉ khi đơn đang giữ hàng (gọi trong transaction). */
     private function restockOrder(int $orderId, bool $releaseCoupon = true): void
     {
         $this->pdo->prepare(
             "UPDATE product_variants pv
              JOIN order_items oi ON oi.variant_id = pv.id
+             JOIN orders o ON o.id = oi.order_id AND o.stock_held = 1
              SET pv.stock_qty = pv.stock_qty + oi.quantity
              WHERE oi.order_id = ?"
         )->execute([$orderId]);
+        $this->pdo->prepare('UPDATE orders SET stock_held = 0 WHERE id = ?')->execute([$orderId]);
         // Hủy đơn thì trả lại lượt dùng mã giảm giá (trả hàng thì không: mã đã được dùng thật)
         if ($releaseCoupon) $this->pdo->prepare(
             "UPDATE coupons c JOIN order_coupons oc ON oc.coupon_id = c.id
@@ -674,6 +747,7 @@ class OrderModel extends BaseModel
             $counts[$r['status']] = (int)$r['count'];
             $counts['all'] += (int)$r['count'];
         }
+        $counts['call'] = (int) $this->rawQueryOne("SELECT COUNT(*) AS n FROM orders WHERE status = 'pending' AND user_id IS NULL")['n'];
         return $counts;
     }
 }

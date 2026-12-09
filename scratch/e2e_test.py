@@ -245,6 +245,46 @@ s,_,_=req(c,"GET","/tai-khoan"); check("Khóa tài khoản khách: khách bị �
 req(a,"POST",f"/admin/customers/toggle/{uidc}",{"csrf_token":tok}); check("Mở khóa tài khoản khách",sql(f"select is_active from users where id={uidc}")=="1")
 sid=sql("select id from users where email='donhang@zentech.vn'")
 req(a,"POST",f"/admin/customers/toggle/{sid}",{"csrf_token":tok}); check("Không khóa được tài khoản nhân viên từ trang khách hàng",sql(f"select is_active from users where id={sid}")=="1")
+# đặt hàng không đăng nhập: COD, chưa trừ kho; nhân viên gọi xác nhận mới trừ; chặn đơn ảo theo số điện thoại
+ph="09"+str(ts)[-8:]; ph2="08"+str(ts)[-8:]; ost4=sql(f"select stock_qty from product_variants where id={vid}"); stk=lambda: int(sql(f"select stock_qty from product_variants where id={vid}"))
+sql(f"update product_variants set stock_qty=5 where id={vid}")
+def guest(phone,qty=1,**kw):
+    gc,_=client(); h={"X-CSRF-Token":token(gc,"/san-pham/"+slug),"X-Requested-With":"XMLHttpRequest"}
+    req(gc,"POST","/cart/add",{"variant_id":vid,"quantity":qty},h); t=token(gc,"/checkout")
+    s,_,hd=req(gc,"POST","/order/place",{"csrf_token":t,"receiver_name":"Khách vãng lai","receiver_phone":phone,"shipping_address":"1 Test St","payment_method":"cod",**kw})
+    m=re.search(r"/orders/(\d+)$",hd.get("Location","")); return gc,(int(m.group(1)) if m else 0)
+gst=lambda i: sql(f"select concat_ws('/',status,stock_held,call_count,ifnull(user_id,'-')) from orders where id={i}")
+g1,o1=guest(ph,2); check("Đặt hàng không đăng nhập: tạo đơn chờ xác nhận, chưa trừ kho",gst(o1)=="pending/0/0/-" and stk()==5,(o1,gst(o1),stk()))
+s,b,_=req(g1,"GET",f"/orders/{o1}"); check("Khách vừa đặt xem được đơn, có báo nhân viên sẽ gọi",s==200 and "Nhân viên sẽ gọi số "+ph in b,s)
+an,_=client(); s,_,_=req(an,"GET",f"/orders/{o1}"); s2,_,_=req(an,"GET",f"/orders/state/{o1}"); s3,_,_=req(c,"GET",f"/orders/{o1}"); check("Người khác không xem được đơn không đăng nhập",(s,s2,s3)==(302,302,302),(s,s2,s3))
+code5=sql(f"select order_code from orders where id={o1}"); t=token(an,"/tra-cuu-don")
+req(an,"POST","/tra-cuu-don",{"csrf_token":t,"order_code":code5,"receiver_phone":ph2}); w=req(an,"GET",f"/orders/{o1}")[0]
+req(an,"POST","/tra-cuu-don",{"csrf_token":t,"order_code":code5.lower(),"receiver_phone":ph}); check("Tra cứu đơn cần đúng cả mã đơn và số điện thoại",w==302 and req(an,"GET",f"/orders/{o1}")[0]==200,w)
+check("Không đăng nhập: không trả trước, không dùng mã giảm giá",guest(ph,payment_method="wallet")[1]==0 and guest(ph,payment_method="bank_transfer")[1]==0 and guest(ph,coupon_code="ZENTECH10")[1]==0)
+g2,o2=guest(ph,4); check("Một số điện thoại chỉ có tối đa 2 đơn chờ xác nhận",o2>0 and guest(ph)[1]==0)
+nv,_=client(); t=token(nv); req(nv,"POST","/auth/login",{"csrf_token":t,"email":"donhang@zentech.vn","password":"Zentech@123"})
+s,b,_=req(nv,"GET","/admin/orders?status=call"); check("Nhân viên thấy đơn ở danh sách Cần gọi xác nhận",s==200 and code5 in b,s)
+t=token(nv,f"/admin/orders/detail/{o1}"); up=lambda i,st: req(nv,"POST",f"/admin/orders/update/{i}",{"csrf_token":t,"status":st})
+up(o1,"confirmed"); check("Gọi xong khách xác nhận: đơn sang Đã xác nhận và lúc này mới trừ kho",gst(o1)=="confirmed/1/0/-" and stk()==3,(gst(o1),stk()))
+up(o2,"confirmed"); s,b,_=req(nv,"GET",f"/admin/orders/detail/{o2}"); check("Không đủ hàng thì không xác nhận được, kho giữ nguyên",gst(o2)=="pending/0/0/-" and stk()==3 and "cần 4, còn 3" in b,(gst(o2),stk()))
+up(o2,"cancelled"); check("Hủy đơn chưa trừ kho: kho không bị cộng thừa",gst(o2).startswith("cancelled/0") and stk()==3,(gst(o2),stk()))
+t1=token(g1,f"/orders/{o1}"); req(g1,"POST",f"/orders/cancel/{o1}",{"csrf_token":t1}); check("Khách tự hủy đơn đã xác nhận: hàng về kho đúng số lượng",gst(o1).startswith("cancelled/0") and stk()==5,(gst(o1),stk()))
+na=lambda i: req(nv,"POST",f"/admin/orders/no-answer/{i}",{"csrf_token":t,"note":"thuê bao"})
+_,o3=guest(ph2); na(o3); na(o3); m2=gst(o3); na(o3); check("Gọi 3 lần không được thì đơn tự hủy, kho không đổi",m2=="pending/0/2/-" and gst(o3)=="cancelled/0/3/-" and stk()==5,(m2,gst(o3),stk()))
+_,o4=guest(ph2); [na(o4) for _ in range(3)]; check("Số điện thoại 2 lần không liên lạc được phải đăng nhập mới đặt được",guest(ph2)[1]==0)
+before=gst(oid4); na(oid4); check("Ghi gọi không được chỉ áp dụng cho đơn không đăng nhập đang chờ",gst(oid4)==before)
+_,o5=guest(ph); [up(o5,x) for x in ("confirmed","processing","handed_over","shipping","delivered","completed")]
+check("Đơn không đăng nhập giao xong: giữ ở Đã nhận hàng trong 7 ngày, chưa hoàn thành",gst(o5)=="delivered/1/0/-" and stk()==4,(gst(o5),stk()))
+sql(f"update orders set delivered_at=now() - interval 8 day where id={o5}"); up(o5,"completed"); check("Hết 7 ngày thì đánh dấu Hoàn thành được",gst(o5).startswith("completed"),gst(o5))
+g6,o6=guest(ph); [up(o6,x) for x in ("confirmed","processing","handed_over","shipping","delivered")]; k6=stk()
+RT={"csrf_token":token(g6,f"/orders/{o6}"),"reason":"Sản phẩm lỗi / không hoạt động","description":"Chuột bị liệt nút trái sau 1 ngày dùng","refund_method":"wallet"}; ev={"evidence":("a.png",png,"image/png")}
+an2,_=client(); multipart(an2,f"/orders/return/{o6}",{**RT,"csrf_token":token(an2,"/tra-cuu-don"),"bank_info":"SeABank 123456 TRAN VAN B"},ev); multipart(g6,f"/orders/return/{o6}",RT,ev)
+check("Trả hàng không đăng nhập: người lạ và yêu cầu thiếu tài khoản ngân hàng bị từ chối",gst(o6).startswith("delivered"),gst(o6))
+multipart(g6,f"/orders/return/{o6}",{**RT,"bank_info":"SeABank 123456 TRAN VAN B"},ev); s,b,_=req(nv,"GET","/admin/returns")
+check("Khách không đăng nhập gửi trả hàng: hoàn qua ngân hàng, hiện ở tab Hoàn hàng kèm số điện thoại",sql(f"select concat(refund_method,'/',ifnull(user_id,'-')) from order_returns where order_id={o6}")=="bank/-" and "Không đăng nhập · "+ph in b,gst(o6))
+req(nv,"POST",f"/admin/returns/{o6}",{"csrf_token":t,"decision":"approve"}); check("Duyệt trả hàng đơn không đăng nhập: hàng về kho, ghi đã hoàn tiền",sql(f"select concat(status,'/',payment_status) from orders where id={o6}")=="returned/refunded" and stk()==k6+1,(gst(o6),stk()))
+for x in sql(f"select r.evidence_url from order_returns r join orders o on o.id=r.order_id where o.receiver_phone='{ph}'").split(): os.remove("public"+x) if os.path.exists("public"+x) else None
+sql(f"delete from orders where receiver_phone in ('{ph}','{ph2}')"); sql(f"update product_variants set stock_qty={ost4} where id={vid}")
 # non-admin can't access admin
 s,_,h=req(c,"GET","/admin"); check("Khách hàng không vào được khu quản trị",s in(302,403),s)
 # cleanup
