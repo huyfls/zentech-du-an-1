@@ -158,7 +158,7 @@ const ZenTechApp = (function() {
         if (!list.length || location.pathname === '/so-sanh') { tray && tray.remove(); return; }
         if (!tray) { tray = document.createElement('div'); tray.id = 'cmp-tray'; tray.setAttribute('role', 'region'); tray.setAttribute('aria-label', 'Sản phẩm đang so sánh');
             tray.className = 'fixed left-1/2 -translate-x-1/2 bottom-4 z-40 max-w-[calc(100vw-2rem)] flex items-center gap-3 rounded-2xl bg-zinc-950 border border-zinc-800 shadow-xl px-3 py-2.5'; document.body.appendChild(tray); }
-        tray.innerHTML = list.map(x => `<span class="relative"><img src="${x.img}" alt="${x.name.replace(/"/g, '')}" class="w-11 h-11 rounded-xl object-contain bg-zinc-900"><button type="button" data-cmp-remove="${x.id}" aria-label="Bỏ ${x.name.replace(/"/g, '')} khỏi so sánh" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-zinc-100 border border-zinc-800 text-xs leading-none">×</button></span>`).join('')
+        tray.innerHTML = list.map(x => `<span class="relative"><img src="${escapeHtml(x.img)}" alt="${escapeHtml(x.name)}" class="w-11 h-11 rounded-xl object-contain bg-zinc-900"><button type="button" data-cmp-remove="${+x.id}" aria-label="Bỏ ${escapeHtml(x.name)} khỏi so sánh" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-zinc-100 border border-zinc-800 text-xs leading-none">×</button></span>`).join('')
             + `<a href="/so-sanh?ids=${list.map(x => x.id).join(',')}" class="btn-primary !py-2.5 !px-4 text-sm whitespace-nowrap ${list.length < 2 ? 'opacity-60' : ''}">So sánh (${list.length})</a>`
             + `<button type="button" data-cmp-clear class="text-sm text-zinc-400 hover:text-zinc-100 px-1">Xóa</button>`;
     }

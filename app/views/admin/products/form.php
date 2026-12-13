@@ -10,7 +10,7 @@
  *   $variants   : array
  */
 $isEdit = !empty($product['id']);
-$actionUrl = $isEdit ? '/admin/products/update/' . $product['id'] : '/admin/products/store';
+$actionUrl = $isEdit ? '/admin/products/edit/' . (int) $product['id'] : '/admin/products/create';
 ?>
 
 <div class="max-w-5xl mx-auto space-y-6">

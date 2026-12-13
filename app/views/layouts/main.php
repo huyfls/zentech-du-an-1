@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?= Csrf::meta() ?>
-    <title><?php echo $pageTitle ?? 'ZenTech: gaming gear chính hãng'; ?></title>
-    <meta name="description" content="<?php echo $pageDescription ?? 'ZenTech – Chuyên cung cấp thiết bị gaming, PC, phụ kiện công nghệ cao cấp.'; ?>">
+    <title><?= e($pageTitle ?? 'ZenTech: gaming gear chính hãng') ?></title>
+    <meta name="description" content="<?= e($pageDescription ?? 'ZenTech – Chuyên cung cấp thiết bị gaming, PC, phụ kiện công nghệ cao cấp.') ?>">
 
     <!-- ===== Google Fonts ===== -->
     <link rel="stylesheet" href="/assets/css/fonts.css">
