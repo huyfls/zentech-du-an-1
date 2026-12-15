@@ -50,7 +50,7 @@ $actionUrl = $isEdit ? '/admin/products/edit/' . (int) $product['id'] : '/admin/
                         <option value="">-- Chọn danh mục --</option>
                         <?php foreach ($categories as $c): ?>
                             <option value="<?= $c['id'] ?>" <?= ($product['category_id'] ?? '') == $c['id'] ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($c['name']) ?>
+                                <?= $c['parent_id'] ? '— ' : '' ?><?= htmlspecialchars($c['name']) ?><?= $c['is_active'] ? '' : ' (đang ẩn)' ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
