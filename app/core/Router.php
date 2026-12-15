@@ -98,6 +98,10 @@ class Router {
 
         // --- Admin (yêu cầu quyền admin) ---
         ['GET',  '/admin',                     'AdminDashboardController','index'],
+        ['GET',  '/admin/categories',          'AdminCategoryController', 'index'],
+        ['POST', '/admin/categories/create',   'AdminCategoryController', 'store'],
+        ['POST', '/admin/categories/update/{id}','AdminCategoryController','update'],
+        ['POST', '/admin/categories/delete/{id}','AdminCategoryController','delete'],
         ['GET',  '/admin/products',            'AdminProductController',  'index'],
         ['GET',  '/admin/products/create',     'AdminProductController',  'create'],
         ['POST', '/admin/products/create',     'AdminProductController',  'store'],

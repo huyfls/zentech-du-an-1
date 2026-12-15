@@ -44,7 +44,7 @@ class AdminProductController extends BaseController
      */
     public function create(): void
     {
-        $categories = $this->categoryModel->getAll();
+        $categories = $this->categoryModel->getTree();
         $brands     = $this->brandModel->getAll();
         $product    = null;
         $variants   = [];
@@ -178,7 +178,7 @@ class AdminProductController extends BaseController
             return;
         }
 
-        $categories = $this->categoryModel->getAll();
+        $categories = $this->categoryModel->getTree();
         $brands     = $this->brandModel->getAll();
         $variants   = $this->productModel->getVariants($id);
 
@@ -359,31 +359,5 @@ class AdminProductController extends BaseController
             if (!$okUrl(trim((string) ($v['image_url'] ?? '')))) $errors[] = "Biến thể {$n}: URL ảnh không hợp lệ.";
         }
         return $errors;
-    }
-
-    private function createSlug(string $string): string
-    {
-        $search = [
-            'à', 'á', 'ạ', 'ả', 'ã', 'â', 'ầ', 'ấ', 'ậ', 'ẩ', 'ẫ', 'ă', 'ằ', 'ắ', 'ặ', 'ẳ', 'ẵ',
-            'è', 'é', 'ẹ', 'ẻ', 'ẽ', 'ê', 'ề', 'ế', 'ệ', 'ể', 'ễ',
-            'ì', 'í', 'ị', 'ỉ', 'ĩ',
-            'ò', 'ó', 'ọ', 'ỏ', 'õ', 'ô', 'ồ', 'ố', 'ộ', 'ổ', 'ỗ', 'ơ', 'ờ', 'ớ', 'ợ', 'ở', 'ỡ',
-            'ù', 'ú', 'ụ', 'ủ', 'ũ', 'ư', 'ừ', 'ứ', 'ự', 'ử', 'ữ',
-            'ỳ', 'ý', 'ỵ', 'ỷ', 'ỹ',
-            'đ',
-        ];
-        $replace = [
-            'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a',
-            'e', 'e', 'e', 'e', 'e', 'e', 'e', 'e', 'e', 'e', 'e',
-            'i', 'i', 'i', 'i', 'i',
-            'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o',
-            'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u',
-            'y', 'y', 'y', 'y', 'y',
-            'd',
-        ];
-        $slug = str_replace($search, $replace, mb_strtolower($string, 'UTF-8'));
-        $slug = preg_replace('/[^a-z0-9\s-]/', '', $slug);
-        $slug = preg_replace('/[\s-]+/', '-', $slug);
-        return trim($slug, '-');
     }
 }

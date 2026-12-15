@@ -179,8 +179,8 @@ Hs={"X-CSRF-Token":token(sp,"/san-pham/"+slug),"X-Requested-With":"XMLHttpReques
 codes=[req(sp,"POST","/cart/add",{"variant_id":vid,"quantity":1},Hs)[0] for _ in range(21)]
 check("Chống spam: lần thêm giỏ thứ 21 trong 1 phút bị chặn (429)",codes[:20].count(200)==20 and codes[20]==429,codes[-3:])
 # phân quyền: mỗi tài khoản quản trị chỉ vào được khu vực của vai trò mình
-AREAS={"/admin":"dashboard","/admin/products":"products","/admin/variants":"variants","/admin/orders":"orders","/admin/returns":"returns","/admin/coupons":"coupons","/admin/customers":"customers"}
-for em,allowed,label in [("donhang@zentech.vn",{"dashboard","orders","returns"},"Nhân viên bán hàng"),("sanpham@zentech.vn",{"dashboard","products","variants","coupons"},"Quản lý sản phẩm")]:
+AREAS={"/admin":"dashboard","/admin/categories":"categories","/admin/products":"products","/admin/variants":"variants","/admin/orders":"orders","/admin/returns":"returns","/admin/coupons":"coupons","/admin/customers":"customers"}
+for em,allowed,label in [("donhang@zentech.vn",{"dashboard","orders","returns"},"Nhân viên bán hàng"),("sanpham@zentech.vn",{"dashboard","categories","products","variants","coupons"},"Quản lý sản phẩm")]:
     sc,_=client(); t=token(sc); s,_,_=req(sc,"POST","/auth/login",{"csrf_token":t,"email":em,"password":"Zentech@123"})
     got={area for path,area in AREAS.items() if req(sc,"GET",path)[0]==200}
     denied={area for path,area in AREAS.items() if req(sc,"GET",path)[0]==403}
@@ -189,6 +189,27 @@ for em,allowed,label in [("donhang@zentech.vn",{"dashboard","orders","returns"},
 sc,_=client(); t=token(sc); req(sc,"POST","/auth/login",{"csrf_token":t,"email":"sanpham@zentech.vn","password":"Zentech@123"})
 t=token(sc,"/admin/products"); s,_,_=req(sc,"POST",f"/admin/orders/update/{oid2}",{"csrf_token":t,"status":"completed"})
 check("Quản lý sản phẩm không gửi được thao tác đơn hàng (403)",s==403,s)
+# quản lý danh mục (sc đang đăng nhập quản lý sản phẩm): thêm, sửa, ẩn, xóa; chặn dữ liệu sai và chặn xóa khi còn ràng buộc
+cn=f"E2E Danh Mục {ts}"; cid=lambda n: sql(f"select id from categories where name='{n}'")
+def cat(path,**d): return req(sc,"POST","/admin/categories/"+path,{"csrf_token":token(sc,"/admin/categories"),**d})[0]
+cat("create",name=cn,sort_order=5,is_active=1); k=cid(cn)
+check("Danh mục: thêm mới, tự tạo đường dẫn không dấu",sql(f"select concat(slug,'/',sort_order,'/',is_active) from categories where id='{k}'")==f"e2e-danh-muc-{ts}/5/1")
+check("Danh mục mới chọn được ngay trong form sản phẩm",f'<option value="{k}"' in req(sc,"GET","/admin/products/create")[1])
+cat("create",name=cn); cat("create",name=""); cat("create",name=f"<b>E2E{ts}</b>"); cat("create",name=f"E2E âm {ts}",sort_order=-1)
+check("Danh mục: từ chối tên trùng, tên trống, ký tự lạ, thứ tự âm",sql(f"select count(*) from categories where name like '%E2E%{ts}%'")=="1")
+check("Danh mục: thiếu CSRF token bị từ chối (419)",req(sc,"POST","/admin/categories/create",{"name":f"E2E csrf {ts}"})[0]==419)
+busy=sql("select category_id from products limit 1")
+cat("create",name=f"E2E con sai {ts}",parent_id=busy); check("Danh mục: không nhận danh mục cha đang có sản phẩm",cid(f"E2E con sai {ts}")=="")
+cat("create",name=f"E2E con {ts}",parent_id=k,is_active=1); k2=cid(f"E2E con {ts}")
+cat(f"update/{k}",name=cn,parent_id=k); check("Danh mục: không tự làm cha của chính mình",sql(f"select parent_id is null from categories where id={k}")=="1")
+cat(f"delete/{k}"); check("Danh mục: không xóa được khi còn danh mục con",cid(cn)==k)
+cat(f"update/{k2}",name=f"E2E đổi {ts}",sort_order=9); check("Danh mục: sửa tên, đưa về gốc, ẩn; đường dẫn giữ nguyên",sql(f"select concat(name,'/',parent_id is null,'/',sort_order,'/',is_active,'/',slug) from categories where id={k2}")==f"E2E đổi {ts}/1/9/0/e2e-con-{ts}")
+cat(f"delete/{busy}"); check("Danh mục: không xóa được khi còn sản phẩm",sql(f"select count(*) from categories where id={busy}")=="1")
+sql(f"insert into coupons(code,discount_type,discount_value,category_id) values('E2EDM{ts}','percent',5,{k2})")
+cat(f"delete/{k2}"); check("Danh mục: không xóa được khi đang có mã giảm giá",sql(f"select count(*) from coupons where code='E2EDM{ts}'")=="1" and cid(f"E2E đổi {ts}")==k2)
+sql(f"delete from coupons where code='E2EDM{ts}'"); cat(f"delete/{k2}"); cat(f"delete/{k}")
+check("Danh mục trống thì xóa được",sql(f"select count(*) from categories where name like '%E2E%{ts}%'")=="0")
+sql(f"delete from categories where name like '%E2E%{ts}%'")
 # chuyển khoản SePay: chờ tiền -> webhook báo tiền về (hoặc admin xác nhận tay) -> xác nhận đơn; admin ghi nhận giao thành công
 uidc=sql(f"select id from users where email='{email}'")
 sql(f"delete ci from cart_items ci join carts ct on ct.id=ci.cart_id where ct.user_id={uidc}")
