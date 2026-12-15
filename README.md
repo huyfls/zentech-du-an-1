@@ -17,7 +17,7 @@
 **Quản trị** – ba vai trò, mỗi vai trò chỉ vào được khu vực của mình
 - Tổng quan doanh thu và đơn hàng theo thời gian.
 - Đơn hàng theo luồng trạng thái một chiều, gọi xác nhận đơn, ghi giao thất bại hoặc giao thành công, duyệt trả hàng.
-- Sản phẩm, biến thể (giá, tồn kho), mã giảm giá theo phạm vi, quản lý khách hàng.
+- Danh mục, sản phẩm, biến thể (giá, tồn kho), mã giảm giá theo phạm vi, quản lý khách hàng.
 
 **An toàn dữ liệu:** đặt hàng trong một giao dịch có khóa dòng (`SELECT ... FOR UPDATE`); đơn COD chỉ trừ kho khi nhân viên xác nhận; chống CSRF, SQL injection, XSS; mật khẩu băm bcrypt; giới hạn đăng nhập sai.
 
@@ -63,7 +63,7 @@ docs/       báo cáo Dự án 1, bảng ca kiểm thử, bản mẫu giao diệ
 |---|---|---|
 | Quản trị viên (toàn quyền) | `quantri@zentech.vn` | `Zentech@123` |
 | Nhân viên bán hàng (tổng quan, đơn hàng, hoàn hàng) | `donhang@zentech.vn` | `Zentech@123` |
-| Quản lý sản phẩm (tổng quan, sản phẩm, biến thể, mã giảm giá) | `sanpham@zentech.vn` | `Zentech@123` |
+| Quản lý sản phẩm (tổng quan, danh mục, sản phẩm, biến thể, mã giảm giá) | `sanpham@zentech.vn` | `Zentech@123` |
 | Khách hàng | `nguyenvanan@gmail.com` | `Password@123` |
 | Khách hàng | `tranthibinh@gmail.com` | `Password@123` |
 

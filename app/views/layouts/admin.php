@@ -66,6 +66,14 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
             </a>
             <?php endif; ?>
 
+            <?php if (Acl::can('categories')): ?>
+            <a href="/admin/categories"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition <?= str_starts_with($currentPath, '/admin/categories') ? 'bg-accent-500/10 text-accent-400 border border-accent-500/30' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' ?>">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+                <span>Quản lý danh mục</span>
+            </a>
+            <?php endif; ?>
+
             <?php if (Acl::can('products')): ?>
             <a href="/admin/products" 
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition <?= str_starts_with($currentPath, '/admin/products') ? 'bg-accent-500/10 text-accent-400 border border-accent-500/30' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' ?>">
