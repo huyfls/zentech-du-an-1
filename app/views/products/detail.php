@@ -172,7 +172,7 @@ $mainImage = $images[0] ?? $product['thumbnail_url'] ?? $product['thumbnail'] ??
             <!-- Dải thumbnail -->
             <div class="flex gap-2 overflow-x-auto pb-1 snap-x">
                 <?php foreach ($images as $idx => $imgUrl): ?>
-                <button onclick="setMainImage('<?= htmlspecialchars($imgUrl) ?>', this)"
+                <button onclick="setMainImage(this.dataset.src, this)" data-src="<?= e($imgUrl) ?>"
                         class="thumb-btn flex-none w-[18.5%] min-w-[64px] snap-start overflow-hidden rounded-xl border border-zinc-700 bg-zinc-800 aspect-square transition-all hover:border-accent-500/50 <?= $idx === 0 ? 'thumb-active' : '' ?>">
                     <img src="<?= htmlspecialchars($imgUrl) ?>"
                          alt="Ảnh <?= $idx + 1 ?>"
@@ -248,7 +248,7 @@ $mainImage = $images[0] ?? $product['thumbnail_url'] ?? $product['thumbnail'] ??
                 </p>
                 <div class="flex gap-2 flex-wrap" id="color-options">
                     <?php foreach ($uniqueColors as $color): ?>
-                    <button onclick="selectColor('<?= htmlspecialchars($color) ?>')"
+                    <button onclick="selectColor(this.dataset.color)"
                             data-color="<?= htmlspecialchars($color) ?>"
                             class="variant-btn px-4 py-2 rounded-xl border border-zinc-600 text-zinc-300 text-sm font-medium hover:border-accent-400/50 hover:text-accent-300 <?= $color === ($uniqueColors[0] ?? '') ? 'active' : '' ?>">
                         <?= htmlspecialchars($color) ?>
@@ -264,7 +264,7 @@ $mainImage = $images[0] ?? $product['thumbnail_url'] ?? $product['thumbnail'] ??
                 </p>
                 <div class="flex gap-2 flex-wrap" id="version-options">
                     <?php foreach ($uniqueVersions as $version): ?>
-                    <button onclick="selectVersion('<?= htmlspecialchars($version) ?>')"
+                    <button onclick="selectVersion(this.dataset.version)"
                             data-version="<?= htmlspecialchars($version) ?>"
                             class="variant-btn px-4 py-2 rounded-xl border border-zinc-600 text-zinc-300 text-sm font-medium hover:border-accent-400/50 hover:text-accent-300 <?= $version === ($uniqueVersions[0] ?? '') ? 'active' : '' ?>">
                         <?= htmlspecialchars($version) ?>
@@ -406,15 +406,9 @@ $mainImage = $images[0] ?? $product['thumbnail_url'] ?? $product['thumbnail'] ??
                 <div class="prose prose-invert max-w-none text-zinc-300 leading-relaxed">
                     <h2 class="text-xl font-bold text-white mb-4"><?= htmlspecialchars($product['name']) ?></h2>
                     <p><?= htmlspecialchars($product['short_desc'] ?? '') ?></p>
-                    <p class="mt-4 text-zinc-400">
-                        Được thiết kế dành riêng cho game thủ chuyên nghiệp, ZenTech X Pro mang đến trải nghiệm chơi game không giới hạn với cảm biến quang học thế hệ mới nhất từ PixArt, polling rate lên đến 1000Hz và thời lượng pin lên đến 70 giờ liên tục.
-                    </p>
-                    <ul class="mt-4 space-y-2 text-zinc-400 list-none pl-0">
-                        <li class="flex items-center gap-2"><span class="text-accent-400">✓</span> Cảm biến PAW3395 độ chính xác tuyệt đối</li>
-                        <li class="flex items-center gap-2"><span class="text-accent-400">✓</span> Switch Omron D2FC-F-K 60 triệu lần nhấn</li>
-                        <li class="flex items-center gap-2"><span class="text-accent-400">✓</span> Thiết kế ergonomic giảm mỏi tay</li>
-                        <li class="flex items-center gap-2"><span class="text-accent-400">✓</span> RGB Chroma 16.8 triệu màu</li>
-                    </ul>
+                    <?php if (!empty($product['full_desc'])): ?>
+                    <p class="mt-4 text-zinc-400"><?= nl2br(e($product['full_desc'])) ?></p>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

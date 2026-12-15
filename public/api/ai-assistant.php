@@ -22,6 +22,12 @@ if (file_exists($configPath)) {
 // Giới hạn mỗi phiên 15 tin trong 10 phút để không ai đốt hết hạn mức Gemini.
 // shortcut: đếm theo phiên, người xóa cookie sẽ qua mặt được; khi đưa lên mạng nên đếm theo IP (Redis hoặc bảng DB).
 session_start();
+require_once dirname(__DIR__, 2) . '/app/core/Csrf.php';
+if (!Csrf::verify()) {
+    http_response_code(403);
+    echo json_encode(['reply' => 'Phiên làm việc đã hết hạn, vui lòng tải lại trang.']);
+    exit;
+}
 $now  = time();
 $hits = array_values(array_filter($_SESSION['ai_hits'] ?? [], fn($t) => $now - $t < 600));
 if (count($hits) >= 15) {

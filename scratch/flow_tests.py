@@ -95,6 +95,7 @@ hsh = subprocess.run([PHP, "-r", "echo password_hash('Adm1nTest!',PASSWORD_BCRYP
 sql(f"insert into users(role_id,full_name,email,password_hash,is_active,created_at) values(1,'FA','{ae}','{hsh}',1,NOW())")
 ad = cli(); t = tok(ad); follow(ad, "POST", "/auth/login", {"csrf_token": t, "email": ae, "password": "Adm1nTest!"})
 t = tok(ad, "/admin/products/create")
+check("Admin", "Form thêm sản phẩm gửi tới đúng route", 'action="/admin/products/create"' in req(ad, "GET", "/admin/products/create")[1])
 s, b = follow(ad, "POST", "/admin/products/create", {"csrf_token": t, "name": "", "category_id": "1", "brand_id": "1"})
 check("Admin", "Thêm sản phẩm thiếu tên: báo lỗi", "Vui lòng điền đầy đủ" in b)
 follow(ad, "POST", "/admin/products/create", {"csrf_token": t, "name": "ZZ Flow Neg", "category_id": "6", "brand_id": "1", "variants[0][price]": "-5", "variants[0][stock_qty]": "5"})
@@ -104,8 +105,11 @@ check("Admin", "Từ chối giá khuyến mãi lớn hơn giá gốc", sql("sele
 s, b = follow(ad, "POST", "/admin/products/create", {"csrf_token": t, "name": "ZZ Flow OK", "category_id": "6", "brand_id": "1", "sku": "ZZ1", "variants[0][price]": "100000", "variants[0][sale_price]": "80000", "variants[0][stock_qty]": "5"})
 pid = sql("select id from products where name='ZZ Flow OK' limit 1")
 check("Admin", "Thêm sản phẩm hợp lệ thành công", "Thêm mới sản phẩm thành công" in b and pid != "")
+check("Admin", "Form sửa sản phẩm gửi tới đúng route", f'action="/admin/products/edit/{pid}"' in req(ad, "GET", f"/admin/products/edit/{pid}")[1])
 t = tok(ad, "/admin/products"); follow(ad, "POST", f"/admin/products/delete/{pid}", {"csrf_token": t})
 check("Admin", "Xóa mềm sản phẩm (is_active = 0)", sql(f"select is_active from products where id={pid}") == "0")
+
+check("ZenBot", "Gọi trợ lý không kèm CSRF token bị từ chối", req(cli(), "POST", "/api/ai-assistant.php", {"message": "chuot"})[0] == 403)
 
 # --- Xem trước mã, tài khoản, đánh giá, quên mật khẩu, quản lý mã giảm giá
 t = tok(c); follow(c, "POST", "/auth/login", {"csrf_token": t, "email": em, "password": "FlowTest#1"})
